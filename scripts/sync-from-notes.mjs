@@ -15,7 +15,7 @@
  *   3. Points VueUse-style helpers at the local, dependency-free equivalents.
  *   4. Imports sibling components explicitly instead of relying on
  *      Nuxt's directory-based auto-registration.
- *   5. Fixes Tailwind v3-only syntax (`theme()` calls, `bg-opacity-*`,
+ *   5. Fixes Tailwind v3-only syntax (`theme` function calls, `bg-opacity-*`,
  *      `flex-shrink-0`).
  *
  * It is idempotent and safe to re-run: it always regenerates from the Notes
@@ -92,10 +92,10 @@ const SIBLING_COMPONENTS = {
  * ------------------------------------------------------------------ */
 const TAILWIND_REWRITES = [
   {
-    // v4 removed the `theme()` function in favour of the CSS variables that
+    // v4 removed the `theme` function in favour of the CSS variables that
     // @theme generates. Used inside arbitrary values, e.g.
     // [scrollbar-color:theme(colors.gray.300)_transparent]
-    name: 'theme() -> var()',
+    name: 'theme function -> var()',
     apply: (s) =>
       s.replace(
         /theme\(colors\.([a-z]+)\.(\d+)\)/g,
@@ -347,7 +347,7 @@ for (const file of files) {
   ]) {
     if (new RegExp(`\\b${suspect}\\s*\\(`).test(masked)) leftovers.push(`${file}: ${suspect}()`)
   }
-  if (/theme\(/.test(ported)) leftovers.push(`${file}: leftover theme() call`)
+  if (/theme\(/.test(ported)) leftovers.push(`${file}: leftover theme function call`)
   if (/bg-opacity-/.test(ported)) leftovers.push(`${file}: leftover bg-opacity-*`)
   if (/<Icon[\s/>]/.test(ported)) leftovers.push(`${file}: leftover <Icon>`)
 }
