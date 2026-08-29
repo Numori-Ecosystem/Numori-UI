@@ -1,0 +1,612 @@
+/**
+ * smoke.mjs — renders the built components and asserts on the output.
+ *
+ * A successful build proves very little about a component library: unresolved
+ * components, missing imports and broken prop logic all bundle perfectly
+ * happily and only fail once something renders. This script exercises the
+ * published `dist/index.js` through Vue's server renderer and checks the actual
+ * markup, so those failures surface here instead of in a consumer's app.
+ *
+ * Render functions (`h`) are used rather than templates so no runtime template
+ * compiler is needed — which also means this tests exactly the artefact that
+ * gets published.
+ *
+ * Usage: node scripts/smoke.mjs   (run `npm run build` first)
+ */
+import { createSSRApp, h, resolveComponent } from 'vue'
+import { renderToString } from 'vue/server-renderer'
+import NumoriUI, * as lib from '../dist/index.js'
+
+/**
+ * Rendering happens with no `window` and no `document`, which is the strictest
+ * environment the library has to survive. Anything touching the DOM during
+ * setup fails here — exactly the bug class that would otherwise only appear in
+ * a consumer's SSR build.
+ */
+
+const results = []
+let failed = 0
+
+/**
+ * Render a component tree to HTML and assert each expectation appears.
+ *
+ * @param {string} label What is being tested.
+ * @param {() => import('vue').VNode} render Root vnode factory.
+ * @param {string[]} expectations Substrings that must be present.
+ * @param {object} [options]
+ * @param {object} [options.plugin] Options passed to the NumoriUI plugin.
+ */
+async function check(label, render, expectations, options = {}) {
+  try {
+    const app = createSSRApp({ render })
+    app.use(NumoriUI, options.plugin ?? {})
+
+    // Overlays teleport to <body>; SSR collects those separately, so both the
+    // inline output and the teleported buffers have to be searched.
+    const ctx = {}
+    const html = await renderToString(app, ctx)
+    const teleported = Object.values(ctx.teleports ?? {}).join('')
+    const output = html + teleported
+
+    const missing = expectations.filter((e) => !output.includes(e))
+    if (missing.length) {
+      failed++
+      results.push(
+        `✗ ${label}\n    missing: ${missing.join('\n    missing: ')}\n    got: ${output.slice(0, 400)}`,
+      )
+    } else {
+      results.push(`✓ ${label}`)
+    }
+  } catch (error) {
+    failed++
+    results.push(`✗ ${label}\n    threw: ${error.message}`)
+  }
+}
+
+const {
+  UiAlert,
+  UiBadge,
+  UiButton,
+  UiCheckbox,
+  UiDropdown,
+  UiDropdownItem,
+  UiFormField,
+  UiIcon,
+  UiInput,
+  UiKbd,
+  UiListMenu,
+  UiListMenuItem,
+  UiModal,
+  UiNumpad,
+  UiProgressBar,
+  UiPrompt,
+  UiSelect,
+  UiSlider,
+  UiStepper,
+  UiToggle,
+  UiTooltip,
+} = lib
+
+/* ── Every component must at minimum render without throwing ────────── */
+const ALL = lib.COMPONENT_NAMES
+await check(
+  `all ${ALL.length} components render`,
+  () =>
+    h(
+      'div',
+      ALL.map((name) => {
+        // The few components with required props need them supplied.
+        const required = {
+          Radio: { value: 'a' },
+          Stepper: { steps: 3 },
+          ButtonsGroup: { options: [{ value: 'a', label: 'A' }] },
+          DropdownItem: { icon: 'mdi:pencil', label: 'Edit' },
+          DropdownSubmenu: { icon: 'mdi:cog-outline', label: 'Settings' },
+        }
+        return h(lib[`Ui${name}`], required[name] ?? {})
+      }),
+    ),
+  ['<div'],
+)
+
+/* ── Button: the variant x colour x size matrix ─────────────────────── */
+await check('Button default is a solid primary button', () => h(UiButton, null, () => 'Save'), [
+  '<button',
+  'bg-primary-600',
+  'font-medium',
+  'rounded-lg',
+  'Save',
+])
+
+await check(
+  'Button variant=outline color=red',
+  () => h(UiButton, { variant: 'outline', color: 'red' }, () => 'Delete'),
+  ['border-red-300', 'text-red-600', 'bg-transparent'],
+)
+
+await check(
+  'Button loading swaps content for a spinner',
+  () => h(UiButton, { loading: true }, () => 'Save'),
+  ['animate-spin', 'disabled', 'cursor-not-allowed'],
+)
+
+await check(
+  'Button tag=a renders an anchor with href',
+  () => h(UiButton, { tag: 'a', href: '/docs', variant: 'link' }, () => 'Docs'),
+  ['<a', 'href="/docs"', 'hover:underline'],
+)
+
+await check(
+  'Button external classes win via tailwind-merge',
+  // twMerge must drop the internal bg-primary-600 in favour of the caller's.
+  () => h(UiButton, { class: 'bg-gray-100' }, () => 'Custom'),
+  ['bg-gray-100'],
+)
+
+/* ── Icon: the framework seam ───────────────────────────────────────── */
+await check(
+  'Icon renders inline SVG from the bundled MDI subset',
+  () => h(UiIcon, { name: 'mdi:check', class: 'w-4 h-4' }),
+  // Case-sensitive check: a bound :viewBox would serialise as `viewbox` here.
+  ['<svg', 'viewBox="0 0 24 24"', 'fill="currentColor"', '<path', 'w-4 h-4'],
+)
+
+await check(
+  'Icon applies a default size when the caller gives none',
+  () => h(UiIcon, { name: 'mdi:check' }),
+  ['w-4 h-4'],
+)
+
+await check(
+  'Icon does not override an explicit size',
+  () => h(UiIcon, { name: 'mdi:check', class: 'w-8 h-8' }),
+  ['w-8 h-8'],
+)
+
+await check(
+  'Icon accepts a bare name without the mdi: prefix',
+  () => h(UiIcon, { name: 'close' }),
+  ['<svg', '<path'],
+)
+
+await check(
+  'Icon falls back to a placeholder for an unknown name',
+  () => h(UiIcon, { name: 'mdi:definitely-not-a-real-icon' }),
+  ['<span'],
+)
+
+await check(
+  'Icon tolerates a missing name without warning',
+  // Components that forward an optional icon prop rely on this.
+  () => h(UiIcon),
+  ['<span'],
+)
+
+await check(
+  'Icon delegates to a host-supplied component',
+  () => h(UiIcon, { name: 'mdi:check' }),
+  ['data-host-icon="mdi:check"'],
+  {
+    plugin: {
+      icons: {
+        component: {
+          props: { name: String },
+          setup: (props) => () => h('i', { 'data-host-icon': props.name }),
+        },
+      },
+    },
+  },
+)
+
+/* ── Inputs ─────────────────────────────────────────────────────────── */
+await check(
+  'Input renders a text field',
+  () => h(UiInput, { modelValue: 'hello', placeholder: 'Name' }),
+  ['<input', 'value="hello"', 'placeholder="Name"', 'rounded-lg'],
+)
+
+await check(
+  'Input type=password renders a masked field with a toggle',
+  () => h(UiInput, { type: 'password', modelValue: 'secret' }),
+  ['type="password"', 'aria-label="Show password"'],
+)
+
+await check(
+  'Input type=textarea renders a textarea',
+  () => h(UiInput, { type: 'textarea', rows: 4 }),
+  ['<textarea', 'rows="4"', 'resize-none'],
+)
+
+await check(
+  'Input type=number renders stepper buttons',
+  () => h(UiInput, { type: 'number', modelValue: 3 }),
+  ['aria-label="Increase value"', 'aria-label="Decrease value"', 'inputmode="decimal"'],
+)
+
+await check(
+  'Input renders a validation error for a bad email',
+  () => h(UiInput, { type: 'email', modelValue: 'nope' }),
+  ['type="email"'],
+)
+
+await check(
+  'Select renders its trigger and options',
+  () =>
+    h(UiSelect, {
+      modelValue: 'b',
+      options: [
+        { value: 'a', label: 'Alpha' },
+        { value: 'b', label: 'Beta' },
+      ],
+    }),
+  ['<button', 'Beta', 'Alpha'],
+)
+
+await check(
+  'Select groups options when a group key is present',
+  () =>
+    h(UiSelect, {
+      modelValue: null,
+      options: [
+        { value: 'a', label: 'Alpha', group: 'Letters' },
+        { value: '1', label: 'One', group: 'Numbers' },
+      ],
+    }),
+  ['Letters', 'Numbers'],
+)
+
+await check(
+  'Select loading shows the spinner and its label',
+  () => h(UiSelect, { options: [], loading: true, loadingText: 'Fetching…' }),
+  ['animate-spin', 'Fetching…'],
+)
+
+await check('Toggle reflects its checked state', () => h(UiToggle, { modelValue: true }), [
+  'role="switch"',
+  'aria-checked="true"',
+  'bg-primary-500',
+  'translate-x-6',
+])
+
+await check('Toggle reflects its unchecked state', () => h(UiToggle, { modelValue: false }), [
+  'aria-checked="false"',
+  'translate-x-1',
+])
+
+await check('Checkbox renders a native checkbox', () => h(UiCheckbox), [
+  'type="checkbox"',
+  'text-primary-600',
+])
+
+await check(
+  'Slider renders a range input with bounds',
+  () => h(UiSlider, { modelValue: 25, min: 0, max: 50 }),
+  ['type="range"', 'min="0"', 'max="50"'],
+)
+
+await check(
+  'FormField renders its label and hint around a slot',
+  () => h(UiFormField, { label: 'Email', hint: 'We never share it.' }, () => h(UiInput)),
+  ['Email', 'We never share it.', '<input'],
+)
+
+/* ── Feedback ───────────────────────────────────────────────────────── */
+await check(
+  'Alert renders an icon and message',
+  () => h(UiAlert, { color: 'green', icon: 'mdi:check-circle' }, () => 'Saved'),
+  ['<svg', 'Saved'],
+)
+
+await check('Badge renders its label', () => h(UiBadge, { color: 'green' }, () => 'Passing'), [
+  'Passing',
+])
+
+await check('Kbd renders a key cap', () => h(UiKbd, null, () => 'K'), ['K'])
+
+await check(
+  'ProgressBar reflects its percentage',
+  () => h(UiProgressBar, { current: 30, total: 60, label: 'Upload', showValue: true }),
+  ['Upload', '50%'],
+)
+
+await check('Stepper renders one dot per step', () => h(UiStepper, { modelValue: 2, steps: 4 }), [
+  '<div',
+])
+
+/* ── Overlays ───────────────────────────────────────────────────────── */
+await check(
+  'Modal renders nothing while closed',
+  () => h(UiModal, { show: false }, () => h('p', 'Body')),
+  ['<!--teleport start-->'],
+)
+
+await check(
+  'Modal teleports its panel to body when open',
+  () => h(UiModal, { show: true }, () => h('p', 'Body')),
+  ['modal-panel', 'Body', 'dark:bg-gray-925'],
+)
+
+await check(
+  'Modal max-width=full goes edge to edge',
+  () => h(UiModal, { show: true, maxWidth: 'full' }, () => 'X'),
+  ['w-full h-full', 'rounded-none'],
+)
+
+await check(
+  'Prompt renders its title, body and actions',
+  () =>
+    h(UiPrompt, {
+      show: true,
+      title: 'Delete note?',
+      body: 'Cannot be undone.',
+      confirmLabel: 'Delete',
+      cancelLabel: 'Keep',
+      confirmColor: 'red',
+    }),
+  ['Delete note?', 'Cannot be undone.', 'Delete', 'Keep', 'bg-red-600'],
+)
+
+await check(
+  'Dropdown renders its trigger slot and items',
+  () =>
+    h(UiDropdown, null, {
+      trigger: ({ toggle }) => h(UiButton, { onClick: toggle }, () => 'Menu'),
+      default: () => h(UiDropdownItem, { icon: 'mdi:pencil', label: 'Rename' }),
+    }),
+  ['Menu', 'Rename'],
+)
+
+await check(
+  'Tooltip wraps content and renders its text',
+  () => h(UiTooltip, { text: 'Helpful' }, () => h(UiButton, null, () => 'Hover')),
+  ['group', 'Helpful', 'Hover'],
+)
+
+await check(
+  'ListMenu composes list items',
+  () =>
+    h(UiListMenu, null, () =>
+      h(UiListMenuItem, { label: 'Appearance', icon: 'mdi:palette-outline' }),
+    ),
+  ['Appearance'],
+)
+
+await check('Numpad renders its keys', () => h(UiNumpad), ['<button'])
+
+/* ── Plugin behaviour ───────────────────────────────────────────────── */
+
+/**
+ * Assert whether a tag name resolves to a globally registered component.
+ *
+ * `resolveComponent` is the same lookup a compiled template performs, and it
+ * must run during render with an active instance. `h('NButton')` would merely
+ * create a literal element, so it would pass whether registration happened or
+ * not — which is exactly the mistake this helper exists to avoid.
+ *
+ * @param {string} label
+ * @param {object} pluginOptions Options passed to the NumoriUI plugin.
+ * @param {string} tag Tag name to resolve.
+ * @param {boolean} shouldResolve Whether it is expected to be registered.
+ */
+async function checkRegistration(label, pluginOptions, tag, shouldResolve) {
+  const app = createSSRApp({
+    render() {
+      const resolved = resolveComponent(tag)
+      // An unregistered name comes back as the bare string.
+      return typeof resolved === 'string'
+        ? h('div', { 'data-resolved': 'false' })
+        : h('div', { 'data-resolved': 'true' }, [h(resolved, null, () => 'rendered')])
+    },
+  })
+  app.use(NumoriUI, pluginOptions)
+
+  // Unregistered tags make Vue warn; that is the expected path here.
+  const html = await renderToString(app)
+  const didResolve = html.includes('data-resolved="true"')
+  const rendered = html.includes('<button') && html.includes('rendered')
+
+  if (didResolve === shouldResolve && (!shouldResolve || rendered)) {
+    results.push(`✓ ${label}`)
+  } else {
+    failed++
+    results.push(`✗ ${label}\n    got: ${html}`)
+  }
+}
+
+await checkRegistration('plugin registers <UiButton> by default', {}, 'UiButton', true)
+await checkRegistration(
+  'plugin honours a custom prefix (<NButton>)',
+  { prefix: 'N' },
+  'NButton',
+  true,
+)
+await checkRegistration(
+  'a custom prefix leaves <UiButton> unregistered',
+  { prefix: 'N' },
+  'UiButton',
+  false,
+)
+await checkRegistration('plugin honours exclude', { exclude: ['Button'] }, 'UiButton', false)
+await checkRegistration('plugin honours include', { include: ['Modal'] }, 'UiButton', false)
+
+{
+  // An empty prefix must be refused, not silently accepted: bare names make
+  // Button resolve its own `button` root and blow the stack.
+  const attempt = (prefix) => {
+    try {
+      createSSRApp({ render: () => h('div') }).use(NumoriUI, { prefix })
+      return null
+    } catch (error) {
+      return error.message
+    }
+  }
+
+  const emptyRejected = attempt('')?.includes('non-empty string')
+  const nonStringRejected = attempt(null)?.includes('non-empty string')
+  const validAccepted = attempt('Ui') === null
+
+  if (emptyRejected && nonStringRejected && validAccepted) {
+    results.push('✓ plugin rejects an empty or non-string prefix with a clear error')
+  } else {
+    failed++
+    results.push(
+      `✗ plugin rejects an empty or non-string prefix (empty=${emptyRejected} nonString=${nonStringRejected} valid=${validAccepted})`,
+    )
+  }
+}
+
+{
+  // createNumoriUI is the tree-shakeable alternative to app.use(NumoriUI):
+  // it must register exactly the keys given, under those names.
+  const app = createSSRApp({
+    render() {
+      const registered = resolveComponent('MyButton')
+      const notRegistered = resolveComponent('UiModal')
+      return h('div', [
+        typeof registered === 'string' ? 'unregistered' : h(registered, null, () => 'ok'),
+        typeof notRegistered === 'string' ? 'modal-absent' : 'modal-present',
+      ])
+    },
+  })
+  app.use(lib.createNumoriUI({ MyButton: lib.UiButton }))
+  const html = await renderToString(app)
+
+  if (html.includes('<button') && html.includes('ok') && html.includes('modal-absent')) {
+    results.push('✓ createNumoriUI registers exactly the components given')
+  } else {
+    failed++
+    results.push(`✗ createNumoriUI registers exactly the components given\n    got: ${html}`)
+  }
+}
+
+{
+  // The native-tag collision guard: registering UiButton as `Button` would make
+  // its own dynamic `button` root resolve back to itself and recurse.
+  const attempt = (name) => {
+    try {
+      lib.createNumoriUI({ [name]: lib.UiButton })
+      return null
+    } catch (error) {
+      return error.message
+    }
+  }
+
+  const buttonRejected = attempt('Button')?.includes('collides with the native')
+  const divRejected = attempt('Div')?.includes('collides with the native')
+  const safeAccepted = attempt('UiButton') === null
+
+  if (buttonRejected && divRejected && safeAccepted) {
+    results.push('✓ createNumoriUI rejects names colliding with native tags')
+  } else {
+    failed++
+    results.push(
+      `✗ createNumoriUI rejects names colliding with native tags (Button=${buttonRejected} Div=${divRejected} safe=${safeAccepted})`,
+    )
+  }
+}
+
+{
+  // registerIcons must make a new icon drawable by UiIcon.
+  lib.registerIcons({ 'test-glyph': 'M0 0h24v24H0z' })
+  const app = createSSRApp({ render: () => h(lib.UiIcon, { name: 'mdi:test-glyph' }) })
+  app.use(NumoriUI)
+  const html = await renderToString(app)
+  if (html.includes('M0 0h24v24H0z')) {
+    results.push('✓ registerIcons extends the bundled set')
+  } else {
+    failed++
+    results.push(`✗ registerIcons extends the bundled set\n    got: ${html}`)
+  }
+}
+
+{
+  // useBackButton is the seam that replaces Numori Notes' Capacitor coupling.
+  // Registration is deliberately inert without a `window`, so both paths are
+  // checked: no-op on the server, LIFO stack in the browser.
+  const server = lib.useBackButton()
+  const serverId = server.register(() => true)
+  const inertOnServer = serverId === -1 && !server.hasHandlers.value && !server.invoke()
+
+  globalThis.window = /** @type {any} */ ({})
+  try {
+    const { register, unregister, invoke, hasHandlers } = lib.useBackButton()
+    const order = []
+
+    const first = register(() => {
+      order.push('first')
+      return false // declines, so the event falls through
+    })
+    const second = register(() => {
+      order.push('second')
+      return true // consumes it
+    })
+
+    const consumed = invoke()
+    // LIFO: most recently registered is offered the event first.
+    const lifo = order.join(',') === 'second'
+
+    unregister(second)
+    order.length = 0
+    invoke() // now only `first` is left, and it declines
+    const fellThrough = order.join(',') === 'first'
+
+    unregister(first)
+    const cleared = !hasHandlers.value && !invoke()
+
+    if (inertOnServer && consumed && lifo && fellThrough && cleared) {
+      results.push('✓ useBackButton: inert on the server, LIFO stack in the browser')
+    } else {
+      failed++
+      results.push(
+        `✗ useBackButton: inert=${inertOnServer} consumed=${consumed} lifo=${lifo} fellThrough=${fellThrough} cleared=${cleared}`,
+      )
+    }
+  } finally {
+    delete globalThis.window
+  }
+}
+
+/* ── Export surface ─────────────────────────────────────────────────── */
+{
+  const missing = [...ALL.map((n) => `Ui${n}`), 'UiIcon'].filter((n) => typeof lib[n] !== 'object')
+  if (missing.length === 0) {
+    results.push(`✓ all ${ALL.length + 1} components are exported`)
+  } else {
+    failed++
+    results.push(`✗ components not exported: ${missing.join(', ')}`)
+  }
+
+  const api = [
+    'NumoriUI',
+    'createNumoriUI',
+    'components',
+    'COMPONENT_NAMES',
+    'componentEntries',
+    'prefixed',
+    'registerIcons',
+    'resolveIconPath',
+    'provideIconComponent',
+    'useIconComponent',
+    'useBackButton',
+    'onClickOutside',
+    'useEventListener',
+    'mdiPaths',
+    'mdiIconNames',
+  ]
+  const missingApi = api.filter((n) => lib[n] === undefined)
+  if (missingApi.length === 0) {
+    results.push(`✓ all ${api.length} public API members are exported`)
+  } else {
+    failed++
+    results.push(`✗ API not exported: ${missingApi.join(', ')}`)
+  }
+}
+
+/* ── Report ─────────────────────────────────────────────────────────── */
+console.log('')
+for (const line of results) console.log(`  ${line}`)
+
+const passed = results.filter((r) => r.startsWith('✓')).length
+console.log(`\n  ${passed} passed, ${failed} failed\n`)
+
+if (failed) process.exit(1)

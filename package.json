@@ -1,0 +1,135 @@
+{
+  "name": "numori-ui",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "The Numori design system — a Tailwind 4 Vue 3 component library, consumable as a Nuxt module or a Vite plugin.",
+  "author": {
+    "name": "Erik Bjerke",
+    "email": "contact@erikbjerke.com",
+    "url": "https://erikbjerke.com"
+  },
+  "contributors": [
+    {
+      "name": "Yaiza Wadhwani Valderas",
+      "email": "yaizawv@proton.me"
+    },
+    {
+      "name": "TheProcedural Software Ltd",
+      "email": "contact@theprocedural.com",
+      "url": "https://theprocedural.com"
+    }
+  ],
+  "license": "AGPL-3.0",
+  "homepage": "https://github.com/Numori-Ecosystem/Numori-UI",
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:Numori-Ecosystem/Numori-UI.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Numori-Ecosystem/Numori-UI/issues"
+  },
+  "keywords": [
+    "vue",
+    "vue3",
+    "nuxt",
+    "nuxt-module",
+    "vite-plugin",
+    "tailwind",
+    "tailwindcss",
+    "tailwind-v4",
+    "component-library",
+    "design-system",
+    "ui",
+    "numori"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./nuxt": {
+      "types": "./dist/nuxt.d.ts",
+      "import": "./dist/nuxt.mjs"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "import": "./dist/vite.mjs"
+    },
+    "./css": "./dist/numori-ui.css",
+    "./theme.css": "./dist/numori-ui.css",
+    "./components/*": "./src/components/*",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "style": "./dist/numori-ui.css",
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:lib": "vite build",
+    "icons": "node scripts/extract-icons.mjs",
+    "sync": "node scripts/sync-from-notes.mjs",
+    "dev:nuxt": "npm --prefix playground/nuxt run dev",
+    "dev:vite": "npm --prefix playground/vite run dev",
+    "test": "npm run verify && npm run smoke && npm run treeshake",
+    "verify": "node scripts/verify.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "treeshake": "node scripts/treeshake.mjs",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "tailwind-merge": "^3.6.0"
+  },
+  "peerDependencies": {
+    "@nuxt/kit": "^3.0.0 || ^4.0.0",
+    "@tailwindcss/vite": "^4.0.0",
+    "tailwindcss": "^4.0.0",
+    "unplugin-vue-components": "^28.0.0 || ^29.0.0 || ^30.0.0 || ^31.0.0 || ^32.0.0",
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "@nuxt/kit": {
+      "optional": true
+    },
+    "@tailwindcss/vite": {
+      "optional": true
+    },
+    "tailwindcss": {
+      "optional": true
+    },
+    "unplugin-vue-components": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@nuxt/kit": "^4.5.2",
+    "@iconify-json/mdi": "^1.2.3",
+    "@vitejs/plugin-vue": "^6.0.8",
+    "eslint": "^10.8.0",
+    "eslint-plugin-vue": "^10.10.0",
+    "globals": "^17.11.0",
+    "prettier": "^3.9.6",
+    "tailwindcss": "^4.3.3",
+    "vite": "^8.2.2",
+    "vue": "^3.5.42",
+    "vue-eslint-parser": "^10.4.1"
+  }
+}

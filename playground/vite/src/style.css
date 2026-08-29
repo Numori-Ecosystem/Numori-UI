@@ -1,0 +1,11 @@
+/**
+ * The entire styling contract for consuming Numori UI.
+ *
+ * `numori-ui/css` supplies the design tokens (colours, fonts, shadows), the
+ * class-based `dark:` variant, and the `@source` declarations that tell
+ * Tailwind to scan the package's components — without which none of the
+ * utilities they use would be generated, since Tailwind skips node_modules
+ * during automatic content detection.
+ */
+@import 'tailwindcss';
+@import 'numori-ui/css';

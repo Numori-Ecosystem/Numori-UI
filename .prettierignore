@@ -1,0 +1,6 @@
+dist
+node_modules
+src/icons/mdi.js
+playground/*/.nuxt
+playground/*/.output
+playground/*/dist

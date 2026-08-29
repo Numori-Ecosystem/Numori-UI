@@ -1,0 +1,20 @@
+/**
+ * Numori UI — full stylesheet (source form)
+ *
+ * Pulls in the design tokens and tells Tailwind where the library's own
+ * templates live, so the utilities the components use are generated in the
+ * consuming app's build.
+ *
+ * This is the in-repo version, used by the playgrounds. The published
+ * artefact is `dist/numori-ui.css` (exported as `numori-ui/css`), which the
+ * build generates from `theme.css` with the @source globs rewritten to be
+ * correct relative to `dist/`. Keep token changes in `theme.css` only.
+ */
+
+@import './theme.css';
+
+/* Tailwind resolves @source relative to this file. Only .vue files can
+ * contain utility classes, so the globs stay narrow — scanning the icon
+ * path data in icons/mdi.js would be pure noise. */
+@source "./components/**/*.vue";
+@source "./icons/**/*.vue";

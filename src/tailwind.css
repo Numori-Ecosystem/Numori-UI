@@ -1,0 +1,18 @@
+/**
+ * Numori UI — Tailwind entry, for use inside this repo only.
+ *
+ * The playgrounds import this to get a complete Tailwind build with the Numori
+ * theme applied. Published consumers should NOT import this file: they own their
+ * own Tailwind entry and add just the tokens with
+ *
+ *   @import "tailwindcss";
+ *   @import "numori-ui/css";
+ *
+ * The Nuxt module's opt-in `tailwind: true` path does not use this file either —
+ * it generates an equivalent stylesheet with absolute @source paths, because
+ * Tailwind resolves relative @source against the stylesheet's own location and
+ * would otherwise never find the app's templates.
+ */
+
+@import 'tailwindcss';
+@import './style.css';

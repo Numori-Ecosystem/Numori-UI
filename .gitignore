@@ -1,0 +1,12 @@
+node_modules
+dist
+.DS_Store
+*.log
+.eslintcache
+
+# playground build output
+playground/*/node_modules
+playground/*/dist
+playground/*/.nuxt
+playground/*/.output
+playground/*/.vite

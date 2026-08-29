@@ -1,0 +1,172 @@
+/**
+ * Numori UI — theme tokens (Tailwind CSS v4, CSS-first configuration)
+ *
+ * This is the design system's single source of truth. It replaces the
+ * `theme.extend` block of a Tailwind v3 `tailwind.config.js`: every custom
+ * value here is registered by Tailwind v4 as a real theme token, so it both
+ * generates utilities (`bg-primary-600`, `shadow-modal`) and is available as a
+ * plain CSS variable (`var(--color-primary-600)`).
+ *
+ * Import it AFTER `@import "tailwindcss"` in your app stylesheet — or just
+ * import `numori-ui/css`, which pulls this in and also registers the package's
+ * own template sources for class detection.
+ */
+
+/* ------------------------------------------------------------------ *
+ * Dark mode
+ * ------------------------------------------------------------------ *
+ * Tailwind v4 dropped the `darkMode: 'class'` config key; the class-based
+ * strategy is now declared as a custom variant. Numori UI is built around a
+ * toggleable `.dark` class on <html> (what @nuxtjs/color-mode writes when
+ * `classSuffix: ''`), NOT the `prefers-color-scheme` default, so every
+ * `dark:` utility in the components resolves against that class.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* ---------------------------------------------------------------- *
+   * Neutrals
+   * ---------------------------------------------------------------- *
+   * A warm neutral scale derived from the Numori dark palette. Dark mode
+   * uses the lower end of the scale, light mode the upper end. The 850 and
+   * 925 steps are non-standard additions: 925 is the primary dark surface
+   * and 850 sits between the background and its first dimmed step.
+   *
+   * Tailwind v4 ships its own `gray`; these declarations replace those
+   * tokens outright so `bg-gray-800` means the Numori neutral, not Tailwind's.
+   */
+  --color-gray-50: #fcfcfa; /* foreground */
+  --color-gray-100: #f5f4f2;
+  --color-gray-200: #e8e6e3;
+  --color-gray-300: #c1c0c0; /* dimmed 1 */
+  --color-gray-400: #939293; /* dimmed 2 */
+  --color-gray-500: #727072; /* dimmed 3 */
+  --color-gray-600: #5b595c; /* dimmed 4 */
+  --color-gray-700: #403e41; /* dimmed 5 */
+  --color-gray-800: #2d2a2e; /* background (elevated surface in dark) */
+  --color-gray-850: #272428; /* between bg and bg-dimmed-1 */
+  --color-gray-900: #221f22; /* bg dimmed 1 */
+  --color-gray-925: #2d2a2e; /* main dark bg — the primary surface */
+  --color-gray-950: #19181a; /* bg dimmed 2 (deepest) */
+
+  /* ---------------------------------------------------------------- *
+   * Primary accent
+   * ---------------------------------------------------------------- *
+   * The pink/rose keyword colour from the Numori syntax palette (400),
+   * extended into a full interactive scale.
+   */
+  --color-primary-50: #fff0f3;
+  --color-primary-100: #ffd9e1;
+  --color-primary-200: #ffb3c4;
+  --color-primary-300: #ff8da8;
+  --color-primary-400: #ff6188; /* keyword colour — the hero accent */
+  --color-primary-500: #e8456e;
+  --color-primary-600: #cc2d56;
+  --color-primary-700: #a61e42;
+  --color-primary-800: #801530;
+  --color-primary-900: #5c0e22;
+  --color-primary-950: #3a0715;
+
+  /* Success — built out from the palette's function colour (300). */
+  --color-success-50: #f0fdf4;
+  --color-success-100: #dcfce7;
+  --color-success-200: #bbf7d0;
+  --color-success-300: #a9dc76; /* function colour */
+  --color-success-400: #86c95a;
+  --color-success-500: #6bb33e;
+  --color-success-600: #539a2a;
+  --color-success-700: #3d7a1c;
+  --color-success-800: #2d5e14;
+  --color-success-900: #1f420e;
+  --color-success-950: #122808;
+
+  /* Warning — built out from the palette's string colour (300). */
+  --color-warning-50: #fffbeb;
+  --color-warning-100: #fff3c4;
+  --color-warning-200: #ffe68a;
+  --color-warning-300: #ffd866; /* string colour */
+  --color-warning-400: #fcc73e;
+  --color-warning-500: #f0b429;
+  --color-warning-600: #d99a06;
+  --color-warning-700: #b47d04;
+  --color-warning-800: #8c6103;
+  --color-warning-900: #664702;
+  --color-warning-950: #402d01;
+
+  /* Error — kept on Tailwind's red ramp for familiarity. */
+  --color-error-50: #fef2f2;
+  --color-error-100: #fee2e2;
+  --color-error-200: #fecaca;
+  --color-error-300: #fca5a5;
+  --color-error-400: #f87171;
+  --color-error-500: #ef4444;
+  --color-error-600: #dc2626;
+  --color-error-700: #b91c1c;
+  --color-error-800: #991b1b;
+  --color-error-900: #7f1d1d;
+  --color-error-950: #450a0a;
+
+  /* ---------------------------------------------------------------- *
+   * Typography
+   * ---------------------------------------------------------------- */
+  --font-sans: Inter, system-ui, sans-serif;
+
+  /* ---------------------------------------------------------------- *
+   * Spacing additions
+   * ---------------------------------------------------------------- *
+   * v4 derives spacing from --spacing, so only the non-multiples of the
+   * base step need declaring explicitly.
+   */
+  --spacing-18: 4.5rem;
+  --spacing-88: 22rem;
+
+  /* ---------------------------------------------------------------- *
+   * Radii — larger than Tailwind's defaults for these two steps.
+   * ---------------------------------------------------------------- */
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+
+  /* ---------------------------------------------------------------- *
+   * Elevation
+   * ---------------------------------------------------------------- */
+  --shadow-card: 0 1px 3px rgb(0 0 0 / 0.06), 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-card-hover: 0 4px 12px rgb(0 0 0 / 0.08);
+  --shadow-modal: 0 20px 60px rgb(0 0 0 / 0.25), 0 0 0 1px rgb(0 0 0 / 0.05);
+}
+
+/* ------------------------------------------------------------------ *
+ * Component CSS
+ * ------------------------------------------------------------------ *
+ * Everything else in Numori UI is expressed as utility classes, but these
+ * rules cannot be: `env(safe-area-inset-*)` has no utility equivalent, and the
+ * modal override needs `!important` to beat the panel's own max-height on
+ * small viewports.
+ *
+ * They live here rather than in a `<style scoped>` block inside Modal.vue on
+ * purpose. Numori UI is consumed both as source (Nuxt module, Vite plugin —
+ * the host compiles the SFCs) and as a prebuilt bundle. A scoped block would
+ * be compiled into the components on one path and emitted as a *second*
+ * stylesheet on the other, so consumers would have one CSS import to make in
+ * some setups and two in others. Keeping these rules in the single shipped
+ * stylesheet means `@import "numori-ui/css"` is always the whole story.
+ *
+ * Scoping is unnecessary anyway: both class names are applied by Modal.vue and
+ * namespaced to it.
+ */
+@media (max-width: 767px) {
+  /* Fullscreen-on-mobile panels fill the viewport regardless of any
+   * max-height a caller set for larger screens. */
+  .modal-panel {
+    max-height: 100% !important;
+  }
+
+  /* Keeps content clear of notches, home indicators and rounded corners when
+   * the panel is edge-to-edge. Applied by Modal.vue only in its
+   * fullscreen-mobile layout. */
+  .modal-panel--safe-area {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+}

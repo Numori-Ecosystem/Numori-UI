@@ -1,0 +1,27 @@
+import tailwindcss from '@tailwindcss/vite'
+
+// Nuxt playground for Numori UI.
+//
+// SSR is left ON deliberately. Numori Notes is a client-only SPA, so nothing in
+// it ever exercised server rendering; this playground is what catches a
+// component touching `document` or `window` during setup.
+//
+// Tailwind is configured here rather than through `numoriUi: { tailwind: true }`
+// to demonstrate the common case: the app owns its CSS pipeline and pulls in the
+// Numori tokens with a single import (see app/assets/css/main.css).
+export default defineNuxtConfig({
+  compatibilityDate: '2025-07-15',
+  devtools: { enabled: false },
+
+  modules: ['numori-ui/nuxt'],
+
+  numoriUi: {
+    prefix: 'Ui',
+  },
+
+  css: ['~/assets/css/main.css'],
+
+  vite: {
+    plugins: [tailwindcss()],
+  },
+})
