@@ -44,7 +44,7 @@
  * @example Inherits the parent's text colour
  * <span class="text-primary-600"><UiIcon name="mdi:alert-circle" class="w-5 h-5" /></span>
  */
-import { computed, defineComponent, h } from 'vue'
+import { computed, defineComponent, h, resolveComponent } from 'vue'
 import { MDI_VIEW_BOX } from './mdi.js'
 import { resolveIconPath } from './registry.js'
 import { useIconComponent } from './resolver.js'
@@ -102,7 +102,12 @@ export default defineComponent({
       //    A string is allowed and resolves as a globally registered component,
       //    which is how the Nuxt module forwards e.g. @nuxt/icon's <Icon>.
       if (hostComponent) {
-        return h(hostComponent, {
+        // A string names a globally registered component (e.g. @nuxt/icon's
+        // <Icon>). In a render function that must be resolved explicitly:
+        // h('Icon', …) would emit a literal <Icon> element, not the component.
+        const comp =
+          typeof hostComponent === 'string' ? resolveComponent(hostComponent) : hostComponent
+        return h(comp, {
           ...restAttrs.value,
           name: props.name,
           class: sizeClass.value,

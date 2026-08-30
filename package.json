@@ -1,7 +1,7 @@
 {
   "name": "numori-ui",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The Numori design system — a Tailwind 4 Vue 3 component library, consumable as a Nuxt module or a Vite plugin.",
   "author": {
     "name": "Erik Bjerke",
@@ -19,11 +19,14 @@
       "url": "https://theprocedural.com"
     }
   ],
-  "license": "AGPL-3.0",
+  "license": "AGPL-3.0-or-later",
   "homepage": "https://github.com/Numori-Ecosystem/Numori-UI",
   "repository": {
     "type": "git",
-    "url": "git@github.com:Numori-Ecosystem/Numori-UI.git"
+    "url": "git+https://github.com/Numori-Ecosystem/Numori-UI.git"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "bugs": {
     "url": "https://github.com/Numori-Ecosystem/Numori-UI/issues"
@@ -120,8 +123,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@nuxt/kit": "^4.5.2",
     "@iconify-json/mdi": "^1.2.3",
+    "@nuxt/kit": "^4.5.2",
     "@vitejs/plugin-vue": "^6.0.8",
     "eslint": "^10.8.0",
     "eslint-plugin-vue": "^10.10.0",
