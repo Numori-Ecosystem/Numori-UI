@@ -1,6 +1,6 @@
 # Numori UI
 
-The Numori design system as a standalone Vue 3 component library. 28 components, Tailwind CSS v4, no
+The Numori design system as a standalone Vue 3 component library. 33 components, Tailwind CSS v4, no
 TypeScript, consumable as a **Nuxt module** or a **Vite plugin**.
 
 Extracted from [Numori Notes](https://github.com/Numori-Ecosystem/Numori-Notes), where these
@@ -133,7 +133,7 @@ import './style.css'
 createApp(App).use(createNumoriUI({ UiButton, UiModal })).mount('#app')
 ```
 
-There is also `app.use(NumoriUI)`, which registers all 29 components in one line — convenient for
+There is also `app.use(NumoriUI)`, which registers all 34 components in one line — convenient for
 prototyping, but it bundles all of them. See [Tree-shaking](#tree-shaking).
 
 ## Styling
@@ -235,8 +235,8 @@ external, so the numbers are Numori UI's own code:
 only import what a template references, so nothing further is needed — verified by checking that
 `Numpad`, `Popup` and `Prompt` are absent from the Nuxt playground's client bundle.
 
-**`app.use(NumoriUI)` is the one path that is not tree-shakeable.** To register all 29 components it
-has to reference all 29, so they all end up in your bundle. The `include` option does not change
+**`app.use(NumoriUI)` is the one path that is not tree-shakeable.** To register all 34 components it
+has to reference all 34, so they all end up in your bundle. The `include` option does not change
 this — it controls registration, not bundling. Use `createNumoriUI` instead when size matters:
 
 ```js
@@ -297,7 +297,8 @@ export default defineNuxtConfig({
 Every component is documented with JSDoc at the top of its source file, including props, events,
 slots and worked examples. Prefixes below assume the default `Ui`.
 
-**Actions** — `UiButton` (8 variants × 6 colours × 5 sizes × 5 shapes), `UiButtonsGroup`
+**Actions** — `UiButton` (8 variants × 6 colours × 5 sizes × 5 shapes), `UiButtonsGroup`,
+`UiSegmented` (single-select with a sliding pill)
 
 **Forms** — `UiInput` (text, number with steppers, password with toggle, email, phone, textarea,
 built-in validation), `UiSelect` (searchable, groupable, teleported panel), `UiCheckbox`, `UiRadio`,
@@ -308,7 +309,9 @@ built-in validation), `UiSelect` (searchable, groupable, teleported panel), `UiC
 
 **Feedback** — `UiAlert`, `UiBadge`, `UiProgressBar`
 
-**Layout & display** — `UiListMenu`, `UiListMenuItem`, `UiDivider`, `UiAvatar`, `UiKbd`, `UiIcon`
+**Layout & display** — `UiCard` (the surface primitive, with interactive and highlighted states),
+`UiSectionHeading` (eyebrow / heading / standfirst), `UiBreadcrumb`, `UiIconTile` (tinted icon tile),
+`UiListMenu`, `UiListMenuItem`, `UiDivider`, `UiAvatar`, `UiKbd`, `UiIcon`
 
 External classes always win. `UiButton` merges them with
 [tailwind-merge](https://github.com/dcastil/tailwind-merge), so `class="bg-gray-100"` genuinely
@@ -381,7 +384,7 @@ app.use(NumoriUI, {
 })
 ```
 
-Registers all 29 components, and bundles all of them — reach for `createNumoriUI` when that matters:
+Registers all 34 components, and bundles all of them — reach for `createNumoriUI` when that matters:
 
 ```js
 app.use(createNumoriUI({ UiButton, UiModal }, { icons: { component: MyIcon } }))
@@ -415,7 +418,7 @@ into the component on the source path but emit a _second_ CSS file on the bundle
 with one CSS import in some setups and two in others.
 
 **SSR-safe.** Numori Notes is a client-only SPA and never exercised server rendering, so the
-extraction fixed several components that touched `document` or `window` during setup. All 28 render
+extraction fixed several components that touched `document` or `window` during setup. All 33 render
 under strict SSR with no DOM globals, verified on every build.
 
 ## Development
@@ -453,6 +456,12 @@ npm run icons && npm run build && npm test
 
 It reports anything it could not translate mechanically and exits non-zero, so an upstream change
 that outgrows the codemod fails loudly instead of shipping broken.
+
+## Changelog
+
+See [CHANGELOG.md](./CHANGELOG.md) for the release history. The current release is
+**0.2.0**, which adds `UiCard`, `UiSectionHeading`, `UiBreadcrumb`, `UiSegmented` and
+`UiIconTile`.
 
 ## Licence and attribution
 

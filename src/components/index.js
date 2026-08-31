@@ -12,8 +12,10 @@
 import Alert from './Alert.vue'
 import Avatar from './Avatar.vue'
 import Badge from './Badge.vue'
+import Breadcrumb from './Breadcrumb.vue'
 import Button from './Button.vue'
 import ButtonsGroup from './ButtonsGroup.vue'
+import Card from './Card.vue'
 import Checkbox from './Checkbox.vue'
 import Divider from './Divider.vue'
 import Dropdown from './Dropdown.vue'
@@ -22,6 +24,7 @@ import DropdownRow from './DropdownRow.vue'
 import DropdownSubmenu from './DropdownSubmenu.vue'
 import FileInput from './FileInput.vue'
 import FormField from './FormField.vue'
+import IconTile from './IconTile.vue'
 import Input from './Input.vue'
 import Kbd from './Kbd.vue'
 import ListMenu from './ListMenu.vue'
@@ -32,6 +35,8 @@ import Popup from './Popup.vue'
 import ProgressBar from './ProgressBar.vue'
 import Prompt from './Prompt.vue'
 import Radio from './Radio.vue'
+import SectionHeading from './SectionHeading.vue'
+import Segmented from './Segmented.vue'
 import Select from './Select.vue'
 import Slider from './Slider.vue'
 import Stepper from './Stepper.vue'
@@ -43,8 +48,10 @@ export {
   Alert as UiAlert,
   Avatar as UiAvatar,
   Badge as UiBadge,
+  Breadcrumb as UiBreadcrumb,
   Button as UiButton,
   ButtonsGroup as UiButtonsGroup,
+  Card as UiCard,
   Checkbox as UiCheckbox,
   Divider as UiDivider,
   Dropdown as UiDropdown,
@@ -53,6 +60,7 @@ export {
   DropdownSubmenu as UiDropdownSubmenu,
   FileInput as UiFileInput,
   FormField as UiFormField,
+  IconTile as UiIconTile,
   Input as UiInput,
   Kbd as UiKbd,
   ListMenu as UiListMenu,
@@ -63,6 +71,8 @@ export {
   ProgressBar as UiProgressBar,
   Prompt as UiPrompt,
   Radio as UiRadio,
+  SectionHeading as UiSectionHeading,
+  Segmented as UiSegmented,
   Select as UiSelect,
   Slider as UiSlider,
   Stepper as UiStepper,
@@ -80,8 +90,10 @@ export const components = {
   Alert,
   Avatar,
   Badge,
+  Breadcrumb,
   Button,
   ButtonsGroup,
+  Card,
   Checkbox,
   Divider,
   Dropdown,
@@ -90,6 +102,7 @@ export const components = {
   DropdownSubmenu,
   FileInput,
   FormField,
+  IconTile,
   Input,
   Kbd,
   ListMenu,
@@ -100,6 +113,8 @@ export const components = {
   ProgressBar,
   Prompt,
   Radio,
+  SectionHeading,
+  Segmented,
   Select,
   Slider,
   Stepper,
