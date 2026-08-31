@@ -222,14 +222,14 @@ at. Referencing three components ships three.
 Measured with `npm run treeshake`, bundling each case for real with `vue` and `tailwind-merge`
 external, so the numbers are Numori UI's own code:
 
-| How you consume it                        | Bundled |
-| ----------------------------------------- | ------- |
-| `import { UiKbd }`                        | 0.4 kB  |
-| `import UiKbd from 'numori-ui/…/Kbd.vue'` | 0.4 kB  |
-| `import { UiButton }`                     | 16.2 kB |
-| `import { UiButton, UiModal, UiInput }`   | 31.8 kB |
-| `createNumoriUI({ UiButton, UiModal })`   | 20.6 kB |
-| `app.use(NumoriUI)`                       | 80.5 kB |
+| How you consume it                        | Bundled  |
+| ----------------------------------------- | -------- |
+| `import { UiKbd }`                        | 0.4 kB   |
+| `import UiKbd from 'numori-ui/…/Kbd.vue'` | 0.4 kB   |
+| `import { UiButton }`                     | 18.9 kB  |
+| `import { UiButton, UiModal, UiInput }`   | 34.5 kB  |
+| `createNumoriUI({ UiButton, UiModal })`   | 23.2 kB  |
+| `app.use(NumoriUI)`                       | 101.9 kB |
 
 **The Nuxt module and Vite plugin are already optimal.** Both point at the raw `.vue` sources and
 only import what a template references, so nothing further is needed — verified by checking that
@@ -244,7 +244,7 @@ this — it controls registration, not bundling. Use `createNumoriUI` instead wh
 app.use(createNumoriUI({ UiButton, UiModal }))
 ```
 
-**Two costs worth knowing about.** `UiButton` is 16 kB because roughly 7 kB of that is the bundled
+**Two costs worth knowing about.** `UiButton` is 19 kB because roughly 9 kB of that is the bundled
 icon set — its loading spinner renders through `UiIcon`, and icons are resolved dynamically by name,
 so the lookup needs the whole table. Any component drawing an icon carries it. If that matters,
 supply your own icon component (see [Icons](#icons)) and the bundled set drops out entirely.
@@ -420,7 +420,7 @@ into the component on the source path but emit a _second_ CSS file on the bundle
 with one CSS import in some setups and two in others.
 
 **SSR-safe.** Numori Notes is a client-only SPA and never exercised server rendering, so the
-extraction fixed several components that touched `document` or `window` during setup. All 33 render
+extraction fixed several components that touched `document` or `window` during setup. All 39 render
 under strict SSR with no DOM globals, verified on every build.
 
 ## Development
