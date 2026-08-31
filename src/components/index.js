@@ -12,11 +12,14 @@
 import Alert from './Alert.vue'
 import Avatar from './Avatar.vue'
 import Badge from './Badge.vue'
+import Banner from './Banner.vue'
 import Breadcrumb from './Breadcrumb.vue'
 import Button from './Button.vue'
 import ButtonsGroup from './ButtonsGroup.vue'
 import Card from './Card.vue'
 import Checkbox from './Checkbox.vue'
+import CodeBlock from './CodeBlock.vue'
+import ComparisonTable from './ComparisonTable.vue'
 import Divider from './Divider.vue'
 import Dropdown from './Dropdown.vue'
 import DropdownItem from './DropdownItem.vue'
@@ -39,7 +42,10 @@ import SectionHeading from './SectionHeading.vue'
 import Segmented from './Segmented.vue'
 import Select from './Select.vue'
 import Slider from './Slider.vue'
+import Spinner from './Spinner.vue'
 import Stepper from './Stepper.vue'
+import ThemeToggle from './ThemeToggle.vue'
+import Toast from './Toast.vue'
 import Toggle from './Toggle.vue'
 import Tooltip from './Tooltip.vue'
 import Icon from '../icons/Icon.vue'
@@ -48,11 +54,14 @@ export {
   Alert as UiAlert,
   Avatar as UiAvatar,
   Badge as UiBadge,
+  Banner as UiBanner,
   Breadcrumb as UiBreadcrumb,
   Button as UiButton,
   ButtonsGroup as UiButtonsGroup,
   Card as UiCard,
   Checkbox as UiCheckbox,
+  CodeBlock as UiCodeBlock,
+  ComparisonTable as UiComparisonTable,
   Divider as UiDivider,
   Dropdown as UiDropdown,
   DropdownItem as UiDropdownItem,
@@ -75,7 +84,10 @@ export {
   Segmented as UiSegmented,
   Select as UiSelect,
   Slider as UiSlider,
+  Spinner as UiSpinner,
   Stepper as UiStepper,
+  ThemeToggle as UiThemeToggle,
+  Toast as UiToast,
   Toggle as UiToggle,
   Tooltip as UiTooltip,
   Icon as UiIcon,
@@ -90,11 +102,14 @@ export const components = {
   Alert,
   Avatar,
   Badge,
+  Banner,
   Breadcrumb,
   Button,
   ButtonsGroup,
   Card,
   Checkbox,
+  CodeBlock,
+  ComparisonTable,
   Divider,
   Dropdown,
   DropdownItem,
@@ -117,7 +132,10 @@ export const components = {
   Segmented,
   Select,
   Slider,
+  Spinner,
   Stepper,
+  ThemeToggle,
+  Toast,
   Toggle,
   Tooltip,
   Icon,

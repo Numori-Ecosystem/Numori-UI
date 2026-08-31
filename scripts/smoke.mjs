@@ -66,8 +66,11 @@ async function check(label, render, expectations, options = {}) {
 const {
   UiAlert,
   UiBadge,
+  UiBanner,
   UiButton,
   UiCheckbox,
+  UiCodeBlock,
+  UiComparisonTable,
   UiDropdown,
   UiDropdownItem,
   UiFormField,
@@ -82,7 +85,10 @@ const {
   UiPrompt,
   UiSelect,
   UiSlider,
+  UiSpinner,
   UiStepper,
+  UiThemeToggle,
+  UiToast,
   UiToggle,
   UiTooltip,
 } = lib
@@ -102,6 +108,13 @@ await check(
           ButtonsGroup: { options: [{ value: 'a', label: 'A' }] },
           DropdownItem: { icon: 'mdi:pencil', label: 'Edit' },
           DropdownSubmenu: { icon: 'mdi:cog-outline', label: 'Settings' },
+          CodeBlock: { code: 'npm install numori-ui' },
+          ComparisonTable: {
+            caption: 'Comparison',
+            rows: [{ key: 'a', feature: 'Feature', primary: 'Yes', secondary: 'No' }],
+            primaryLabel: 'Ours',
+            secondaryLabel: 'Theirs',
+          },
         }
         return h(lib[`Ui${name}`], required[name] ?? {})
       }),
@@ -313,6 +326,43 @@ await check('Stepper renders one dot per step', () => h(UiStepper, { modelValue:
   '<div',
 ])
 
+await check('Spinner renders a spinning icon, decorative by default', () => h(UiSpinner), [
+  '<svg',
+  'animate-spin',
+  'aria-hidden="true"',
+])
+
+await check(
+  'Spinner with a label becomes a status region',
+  () => h(UiSpinner, { label: 'Syncing', size: 'lg' }),
+  ['animate-spin', 'role="status"', 'aria-label="Syncing"'],
+)
+
+await check(
+  'Toast renders its messages with a semantic colour',
+  () => h(UiToast, { toasts: [{ id: 1, message: 'Saved', type: 'success' }] }),
+  ['Saved', 'bg-success-600/90', 'role="status"'],
+)
+
+await check(
+  'Toast renders an icon when one is given',
+  () => h(UiToast, { toasts: [{ id: 1, message: 'Copied', icon: 'mdi:check' }] }),
+  ['Copied', '<svg'],
+)
+
+await check(
+  'Banner renders its message and icon when shown',
+  () =>
+    h(UiBanner, { show: true, color: 'warning', icon: 'mdi:alert-outline', message: 'Offline' }),
+  ['Offline', '<svg', 'role="status"', 'bg-warning-500'],
+)
+
+await check(
+  'Banner clickable renders a button and dismissible adds a close control',
+  () => h(UiBanner, { show: true, message: 'Verify', clickable: true, dismissible: true }),
+  ['<button', 'Verify', 'aria-label="Dismiss"'],
+)
+
 /* ── Overlays ───────────────────────────────────────────────────────── */
 await check(
   'Modal renders nothing while closed',
@@ -372,6 +422,31 @@ await check(
 )
 
 await check('Numpad renders its keys', () => h(UiNumpad), ['<button'])
+
+/* ── Actions & display ──────────────────────────────────────────────── */
+await check(
+  'ThemeToggle renders an icon button carrying its label',
+  () => h(UiThemeToggle, { isDark: true, label: 'Switch to light' }),
+  ['<button', 'aria-label="Switch to light"', '<svg'],
+)
+
+await check(
+  'CodeBlock renders the snippet, caption and copy label',
+  () => h(UiCodeBlock, { code: 'npm install numori-ui', label: 'Terminal', copyLabel: 'Copy' }),
+  ['<pre', 'npm install numori-ui', 'Terminal', 'Copy'],
+)
+
+await check(
+  'ComparisonTable renders a captioned table with its rows',
+  () =>
+    h(UiComparisonTable, {
+      caption: 'How it compares',
+      primaryLabel: 'Numori',
+      secondaryLabel: 'The usual',
+      rows: [{ key: 'oss', feature: 'Open source', primary: 'All of it', secondary: 'Some' }],
+    }),
+  ['<table', '<caption', 'How it compares', 'Open source', 'Numori', 'The usual', 'All of it'],
+)
 
 /* ── Plugin behaviour ───────────────────────────────────────────────── */
 

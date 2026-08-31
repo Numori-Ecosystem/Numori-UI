@@ -1,6 +1,6 @@
 # Numori UI
 
-The Numori design system as a standalone Vue 3 component library. 33 components, Tailwind CSS v4, no
+The Numori design system as a standalone Vue 3 component library. 39 components, Tailwind CSS v4, no
 TypeScript, consumable as a **Nuxt module** or a **Vite plugin**.
 
 Extracted from [Numori Notes](https://github.com/Numori-Ecosystem/Numori-Notes), where these
@@ -133,7 +133,7 @@ import './style.css'
 createApp(App).use(createNumoriUI({ UiButton, UiModal })).mount('#app')
 ```
 
-There is also `app.use(NumoriUI)`, which registers all 34 components in one line — convenient for
+There is also `app.use(NumoriUI)`, which registers all 40 components in one line — convenient for
 prototyping, but it bundles all of them. See [Tree-shaking](#tree-shaking).
 
 ## Styling
@@ -235,8 +235,8 @@ external, so the numbers are Numori UI's own code:
 only import what a template references, so nothing further is needed — verified by checking that
 `Numpad`, `Popup` and `Prompt` are absent from the Nuxt playground's client bundle.
 
-**`app.use(NumoriUI)` is the one path that is not tree-shakeable.** To register all 34 components it
-has to reference all 34, so they all end up in your bundle. The `include` option does not change
+**`app.use(NumoriUI)` is the one path that is not tree-shakeable.** To register all 40 components it
+has to reference all 40, so they all end up in your bundle. The `include` option does not change
 this — it controls registration, not bundling. Use `createNumoriUI` instead when size matters:
 
 ```js
@@ -298,7 +298,7 @@ Every component is documented with JSDoc at the top of its source file, includin
 slots and worked examples. Prefixes below assume the default `Ui`.
 
 **Actions** — `UiButton` (8 variants × 6 colours × 5 sizes × 5 shapes), `UiButtonsGroup`,
-`UiSegmented` (single-select with a sliding pill)
+`UiSegmented` (single-select with a sliding pill), `UiThemeToggle` (stateless light/dark button)
 
 **Forms** — `UiInput` (text, number with steppers, password with toggle, email, phone, textarea,
 built-in validation), `UiSelect` (searchable, groupable, teleported panel), `UiCheckbox`, `UiRadio`,
@@ -307,11 +307,13 @@ built-in validation), `UiSelect` (searchable, groupable, teleported panel), `UiC
 **Overlays** — `UiModal` (teleported, fullscreen-on-mobile, safe-area aware), `UiPrompt`,
 `UiDropdown`, `UiDropdownItem`, `UiDropdownRow`, `UiDropdownSubmenu`, `UiPopup`, `UiTooltip`
 
-**Feedback** — `UiAlert`, `UiBadge`, `UiProgressBar`
+**Feedback** — `UiAlert`, `UiBadge`, `UiProgressBar`, `UiSpinner` (loading glyph),
+`UiToast` (transient message stack), `UiBanner` (full-width status strip)
 
 **Layout & display** — `UiCard` (the surface primitive, with interactive and highlighted states),
 `UiSectionHeading` (eyebrow / heading / standfirst), `UiBreadcrumb`, `UiIconTile` (tinted icon tile),
-`UiListMenu`, `UiListMenuItem`, `UiDivider`, `UiAvatar`, `UiKbd`, `UiIcon`
+`UiComparisonTable` (accessible two-way comparison), `UiCodeBlock` (copyable snippet), `UiListMenu`,
+`UiListMenuItem`, `UiDivider`, `UiAvatar`, `UiKbd`, `UiIcon`
 
 External classes always win. `UiButton` merges them with
 [tailwind-merge](https://github.com/dcastil/tailwind-merge), so `class="bg-gray-100"` genuinely
@@ -384,7 +386,7 @@ app.use(NumoriUI, {
 })
 ```
 
-Registers all 34 components, and bundles all of them — reach for `createNumoriUI` when that matters:
+Registers all 40 components, and bundles all of them — reach for `createNumoriUI` when that matters:
 
 ```js
 app.use(createNumoriUI({ UiButton, UiModal }, { icons: { component: MyIcon } }))
@@ -460,8 +462,8 @@ that outgrows the codemod fails loudly instead of shipping broken.
 ## Changelog
 
 See [CHANGELOG.md](./CHANGELOG.md) for the release history. The current release is
-**0.2.0**, which adds `UiCard`, `UiSectionHeading`, `UiBreadcrumb`, `UiSegmented` and
-`UiIconTile`.
+**0.3.0**, which adds `UiToast`, `UiBanner`, `UiSpinner`, `UiThemeToggle`, `UiCodeBlock` and
+`UiComparisonTable`.
 
 ## Licence and attribution
 

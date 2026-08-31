@@ -78,11 +78,14 @@ type UiComponent = Component
 export declare const UiAlert: UiComponent
 export declare const UiAvatar: UiComponent
 export declare const UiBadge: UiComponent
+export declare const UiBanner: UiComponent
 export declare const UiBreadcrumb: UiComponent
 export declare const UiButton: UiComponent
 export declare const UiButtonsGroup: UiComponent
 export declare const UiCard: UiComponent
 export declare const UiCheckbox: UiComponent
+export declare const UiCodeBlock: UiComponent
+export declare const UiComparisonTable: UiComponent
 export declare const UiDivider: UiComponent
 export declare const UiDropdown: UiComponent
 export declare const UiDropdownItem: UiComponent
@@ -105,7 +108,10 @@ export declare const UiSectionHeading: UiComponent
 export declare const UiSegmented: UiComponent
 export declare const UiSelect: UiComponent
 export declare const UiSlider: UiComponent
+export declare const UiSpinner: UiComponent
 export declare const UiStepper: UiComponent
+export declare const UiThemeToggle: UiComponent
+export declare const UiToast: UiComponent
 export declare const UiToggle: UiComponent
 export declare const UiTooltip: UiComponent
 export declare const UiIcon: UiComponent
