@@ -53,9 +53,9 @@
  *
  * @slot default — Button content (label text, icons, or any child elements)
  */
-import { computed, useAttrs } from 'vue'
+import { computed } from 'vue'
 import UiIcon from '../icons/Icon.vue'
-import { twMerge } from 'tailwind-merge'
+import { useMergedClasses } from '../composables/useMergedClasses.js'
 const props = defineProps({
   /**
    * HTML element tag to render.
@@ -235,7 +235,10 @@ const sizeClasses = computed(() => {
 
 // ── Shape classes ─────────────────────────────────────────
 const shapeClasses = computed(() => {
-  if (isInlineVariant.value) return ''
+  // Menu/list rows are full-width, but still round their corners so the hover
+  // highlight is a rounded chip rather than a square that pokes past the
+  // rounded menu panel around them.
+  if (isInlineVariant.value) return 'rounded-lg'
   const map = {
     round: 'rounded-lg',
     pill: 'rounded-full',
@@ -382,18 +385,9 @@ const stateClasses = computed(() => {
   return 'cursor-pointer'
 })
 
-// ── Merge with external classes (external wins via twMerge) ──
-const attrs = useAttrs()
-
-const restAttrs = computed(() => {
-  const { class: _, ...rest } = attrs
-  return rest
-})
-
-const mergedClasses = computed(() => {
-  const externalClass = attrs.class || ''
-  return twMerge(internalClasses.value, externalClass)
-})
+// ── Merge external classes over internals (external wins via twMerge) ──
+// A getter defers reading `internalClasses` until after its declaration below.
+const { mergedClasses, restAttrs } = useMergedClasses(() => internalClasses.value)
 
 // ── Assembled internal classes ────────────────────────────
 const internalClasses = computed(() => {

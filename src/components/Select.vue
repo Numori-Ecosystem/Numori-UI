@@ -64,7 +64,8 @@
         <div
           v-show="isOpen"
           ref="panelRef"
-          class="fixed z-[60] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg overflow-hidden"
+          class="fixed z-[60] overflow-hidden"
+          :class="MENU_PANEL_CLASS"
           :style="panelStyle"
         >
           <!-- Search input for filtering options -->
@@ -172,6 +173,7 @@
  */
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import UiIcon from '../icons/Icon.vue'
+import { MENU_PANEL_CLASS } from '../internal/menu.js'
 const props = defineProps({
   /**
    * Currently selected value (v-model).

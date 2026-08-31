@@ -1,5 +1,8 @@
 <template>
-  <div ref="numpadRef" class="grid grid-cols-3 gap-3 max-w-[264px] mx-auto outline-none">
+  <div
+    ref="numpadRef"
+    class="grid grid-cols-3 gap-3 min-w-[264px] max-w-[264px] mx-auto outline-none"
+  >
     <button
       v-for="n in [1, 2, 3, 4, 5, 6, 7, 8, 9]"
       :key="n"

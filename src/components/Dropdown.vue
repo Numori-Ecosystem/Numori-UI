@@ -59,6 +59,7 @@
 import { ref, computed } from 'vue'
 import { onClickOutside } from '../composables/onClickOutside.js'
 import { useEventListener } from '../composables/useEventListener.js'
+import { MENU_PANEL_CLASS } from '../internal/menu.js'
 const props = defineProps({
   /**
    * Width class applied to the dropdown panel.
@@ -103,7 +104,9 @@ const panelClasses = computed(() => {
   if (props.panelClass) return props.panelClass
   const align = props.align === 'right' ? 'right-0' : 'left-0'
   const dropDir = props.drop === 'up' ? 'bottom-full mb-1' : 'mt-1'
-  return `absolute z-50 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg py-1 ${props.width} ${align} ${dropDir}`
+  // `p-1` (not just `py-1`) insets the rows so their rounded hover highlight
+  // reads as a chip with breathing room from the panel edge.
+  return `absolute z-50 ${MENU_PANEL_CLASS} p-1 ${props.width} ${align} ${dropDir}`
 })
 
 // Use slide-up transition for drop="up", scale transition for drop="down"

@@ -51,8 +51,8 @@
  * @slot header — Optional header, drawn above the body with a divider.
  * @slot footer — Optional footer, drawn below the body with a divider.
  */
-import { computed, useAttrs } from 'vue'
-import { twMerge } from 'tailwind-merge'
+import { computed } from 'vue'
+import { useMergedClasses } from '../composables/useMergedClasses.js'
 
 const props = defineProps({
   /**
@@ -125,12 +125,6 @@ const props = defineProps({
 
 defineOptions({ inheritAttrs: false })
 
-const attrs = useAttrs()
-const restAttrs = computed(() => {
-  const { class: _class, ...rest } = attrs
-  return rest
-})
-
 const paddingClass = computed(
   () => ({ none: '', xs: 'p-3', sm: 'p-4', md: 'p-5', lg: 'p-6' })[props.padding] ?? 'p-5',
 )
@@ -146,8 +140,10 @@ const shadowClass = computed(
     'shadow-card',
 )
 
-const mergedClasses = computed(() =>
-  twMerge(
+// External classes merge last so a caller's `hover:border-primary-300` wins
+// over the neutral hover border rather than doubling up.
+const internalClasses = computed(() =>
+  [
     'bg-white dark:bg-gray-900',
     props.focusRing ? 'relative' : '',
     radiusClass.value,
@@ -163,7 +159,10 @@ const mergedClasses = computed(() =>
       ? 'focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary-500 dark:focus-within:outline-primary-400'
       : '',
     paddingClass.value,
-    attrs.class,
-  ),
+  ]
+    .filter(Boolean)
+    .join(' '),
 )
+
+const { mergedClasses, restAttrs } = useMergedClasses(internalClasses)
 </script>

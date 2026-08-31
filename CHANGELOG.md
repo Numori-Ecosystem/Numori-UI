@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 While the library is pre-1.0, minor versions may add components and options; patch
 versions are fixes.
 
+## [Unreleased]
+
+### Changed (breaking)
+
+- **`UiButtonsGroup` removed; its role is now covered by `UiSegmented`.** The two
+  were the same control — single-select from a small row of segments — with
+  different looks. `UiSegmented` gains a `variant` prop: `pill` (default, the
+  existing sliding indicator) and `solid` (connected buttons with a raised active
+  segment), plus a `block` full-width mode and per-option `title`. Migrate a
+  toolbar/tabs `UiButtonsGroup` by switching the tag to `UiSegmented` with
+  `variant="solid"`; icon-only toolbars use options that carry an `icon` and no
+  `label`.
+
+### Internal
+
+- Extracted the shared `tailwind-merge` + attribute-forwarding pattern
+  (external classes override internal ones) into a `useMergedClasses` composable,
+  used by `UiButton`, `UiCard` and `UiIconTile`.
+- Extracted the shared floating-menu panel chrome into a single constant reused
+  by `UiDropdown`, `UiSelect`, `UiPopup` and `UiDropdownSubmenu`.
+- De-duplicated the identical size scale shared by `UiCheckbox` and `UiRadio`.
+
 ## [0.3.0] — 2026-08-31
 
 Six new components, bringing the library to 39 components (40 registered tags,

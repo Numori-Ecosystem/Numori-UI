@@ -81,7 +81,6 @@ export declare const UiBadge: UiComponent
 export declare const UiBanner: UiComponent
 export declare const UiBreadcrumb: UiComponent
 export declare const UiButton: UiComponent
-export declare const UiButtonsGroup: UiComponent
 export declare const UiCard: UiComponent
 export declare const UiCheckbox: UiComponent
 export declare const UiCodeBlock: UiComponent

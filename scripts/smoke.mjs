@@ -86,6 +86,7 @@ const {
   UiSelect,
   UiSlider,
   UiSpinner,
+  UiSegmented,
   UiStepper,
   UiThemeToggle,
   UiToast,
@@ -105,7 +106,7 @@ await check(
         const required = {
           Radio: { value: 'a' },
           Stepper: { steps: 3 },
-          ButtonsGroup: { options: [{ value: 'a', label: 'A' }] },
+          Segmented: { options: [{ value: 'a', label: 'A' }] },
           DropdownItem: { icon: 'mdi:pencil', label: 'Edit' },
           DropdownSubmenu: { icon: 'mdi:cog-outline', label: 'Settings' },
           CodeBlock: { code: 'npm install numori-ui' },
@@ -290,6 +291,30 @@ await check('Checkbox renders a native checkbox', () => h(UiCheckbox), [
   'type="checkbox"',
   'text-primary-600',
 ])
+
+const segmentedOptions = [
+  { value: 'a', label: 'Alpha' },
+  { value: 'b', label: 'Beta' },
+]
+
+await check(
+  'Segmented (pill) marks the active segment and shows the sliding pill',
+  () => h(UiSegmented, { modelValue: 'a', options: segmentedOptions, ariaLabel: 'Choice' }),
+  [
+    'role="group"',
+    'aria-pressed="true"',
+    'aria-pressed="false"',
+    'bg-primary-500',
+    'Alpha',
+    'Beta',
+  ],
+)
+
+await check(
+  'Segmented variant=solid gives the active segment a raised surface',
+  () => h(UiSegmented, { variant: 'solid', modelValue: 'a', options: segmentedOptions }),
+  ['role="group"', 'aria-pressed="true"', 'bg-white', 'text-primary-600'],
+)
 
 await check(
   'Slider renders a range input with bounds',

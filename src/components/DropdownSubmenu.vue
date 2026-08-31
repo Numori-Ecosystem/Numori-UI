@@ -42,8 +42,8 @@
     >
       <div
         v-if="showSub && !disabled && !isMobile"
-        class="absolute top-0 w-52 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg py-1 z-50"
-        :class="alignLeft ? 'right-full mr-1' : 'left-full ml-1'"
+        class="absolute top-0 w-52 py-1 z-50"
+        :class="[MENU_PANEL_CLASS, alignLeft ? 'right-full mr-1' : 'left-full ml-1']"
       >
         <slot />
       </div>
@@ -78,6 +78,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import UiButton from './Button.vue'
 import UiIcon from '../icons/Icon.vue'
+import { MENU_PANEL_CLASS } from '../internal/menu.js'
 defineProps({
   /**
    * MDI icon name displayed at the start of the trigger row.

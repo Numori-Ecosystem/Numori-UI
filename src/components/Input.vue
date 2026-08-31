@@ -17,13 +17,13 @@
       <!-- Number stepper: stacked up/down buttons on left -->
       <div
         v-if="isNumber && stepperLayout === 'stacked-left'"
-        class="flex flex-col w-6 border border-r-0 border-gray-300 dark:border-gray-600 rounded-l-lg overflow-hidden"
+        class="flex flex-col w-7 border border-r-0 border-gray-300 dark:border-gray-600 rounded-l-lg overflow-hidden"
         :class="{ 'opacity-50 pointer-events-none': disabled }"
       >
         <button
           type="button"
           tabindex="-1"
-          class="grid place-items-center w-4 flex-1 bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors select-none border-b border-gray-300 dark:border-gray-600"
+          class="grid place-items-center w-full flex-1 bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors select-none border-b border-gray-300 dark:border-gray-600"
           aria-label="Increase value"
           @click="stepUp"
         >
@@ -32,7 +32,7 @@
         <button
           type="button"
           tabindex="-1"
-          class="grid place-items-center w-4 flex-1 bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors select-none"
+          class="grid place-items-center w-full flex-1 bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors select-none"
           aria-label="Decrease value"
           @click="stepDown"
         >
@@ -140,13 +140,13 @@
       <!-- Number stepper: stacked up/down buttons on right -->
       <div
         v-if="isNumber && stepperLayout === 'stacked-right'"
-        class="flex flex-col w-6 border border-l-0 border-gray-300 dark:border-gray-600 rounded-r-lg overflow-hidden"
+        class="flex flex-col w-7 border border-l-0 border-gray-300 dark:border-gray-600 rounded-r-lg overflow-hidden"
         :class="{ 'opacity-50 pointer-events-none': disabled }"
       >
         <button
           type="button"
           tabindex="-1"
-          class="grid place-items-center w-4 flex-1 bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors select-none border-b border-gray-300 dark:border-gray-600"
+          class="grid place-items-center w-full flex-1 bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors select-none border-b border-gray-300 dark:border-gray-600"
           aria-label="Increase value"
           @click="stepUp"
         >
@@ -155,7 +155,7 @@
         <button
           type="button"
           tabindex="-1"
-          class="grid place-items-center w-4 flex-1 bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors select-none"
+          class="grid place-items-center w-full flex-1 bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors select-none"
           aria-label="Decrease value"
           @click="stepDown"
         >

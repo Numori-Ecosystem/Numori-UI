@@ -30,6 +30,7 @@
  * @emits {Event} change — Emitted with the native change event
  */
 import { computed } from 'vue'
+import { checkableSizeClass } from '../internal/controlSizes.js'
 const props = defineProps({
   /**
    * Controlled checked state (v-model). Takes priority over `checked` when defined.
@@ -63,16 +64,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'change'])
 
-const sizeClass = computed(() => {
-  switch (props.size) {
-    case 'sm':
-      return 'w-3.5 h-3.5'
-    case 'lg':
-      return 'w-5 h-5'
-    default:
-      return 'w-4 h-4'
-  }
-})
+const sizeClass = computed(() => checkableSizeClass(props.size))
 
 function onChange(e) {
   emit('update:modelValue', e.target.checked)

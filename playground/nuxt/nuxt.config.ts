@@ -13,6 +13,14 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },
 
+  // The showcase opens in dark mode; the ThemeToggle flips the `.dark` class on
+  // the client. Setting it here keeps SSR and the first client paint in sync.
+  app: {
+    head: {
+      htmlAttrs: { class: 'dark' },
+    },
+  },
+
   modules: ['numori-ui/nuxt'],
 
   numoriUi: {

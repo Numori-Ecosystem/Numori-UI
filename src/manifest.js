@@ -26,7 +26,6 @@ export const COMPONENT_NAMES = [
   'Banner',
   'Breadcrumb',
   'Button',
-  'ButtonsGroup',
   'Card',
   'Checkbox',
   'CodeBlock',

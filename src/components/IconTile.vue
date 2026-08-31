@@ -24,8 +24,8 @@
  * @example Success tile
  * <UiIconTile icon="mdi:check" color="success" size="sm" />
  */
-import { computed, useAttrs } from 'vue'
-import { twMerge } from 'tailwind-merge'
+import { computed } from 'vue'
+import { useMergedClasses } from '../composables/useMergedClasses.js'
 import UiIcon from '../icons/Icon.vue'
 
 const props = defineProps({
@@ -87,14 +87,9 @@ const colorClass = computed(
 
 defineOptions({ inheritAttrs: false })
 
-const attrs = useAttrs()
-const restAttrs = computed(() => {
-  const { class: _class, ...rest } = attrs
-  return rest
-})
-
 // External classes merge last so a caller's `bg-*`/`text-*` (e.g. a Tailwind
 // palette outside the semantic set) overrides the built-in tint rather than
 // colliding with it.
-const mergedClasses = computed(() => twMerge(sizeClass.value, colorClass.value, attrs.class))
+const internalClasses = computed(() => `${sizeClass.value} ${colorClass.value}`)
+const { mergedClasses, restAttrs } = useMergedClasses(internalClasses)
 </script>

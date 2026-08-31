@@ -14,8 +14,8 @@
       <div
         v-if="show"
         ref="panelRef"
-        class="absolute bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg py-1"
-        :class="[width, panelZ]"
+        class="absolute py-1"
+        :class="[MENU_PANEL_CLASS, width, panelZ]"
         :style="positionStyle"
       >
         <slot />
@@ -48,6 +48,7 @@
  * @slot default — Popup content
  */
 import { ref, computed, watch, nextTick } from 'vue'
+import { MENU_PANEL_CLASS } from '../internal/menu.js'
 const props = defineProps({
   /**
    * Controls popup visibility.

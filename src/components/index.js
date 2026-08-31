@@ -15,7 +15,6 @@ import Badge from './Badge.vue'
 import Banner from './Banner.vue'
 import Breadcrumb from './Breadcrumb.vue'
 import Button from './Button.vue'
-import ButtonsGroup from './ButtonsGroup.vue'
 import Card from './Card.vue'
 import Checkbox from './Checkbox.vue'
 import CodeBlock from './CodeBlock.vue'
@@ -57,7 +56,6 @@ export {
   Banner as UiBanner,
   Breadcrumb as UiBreadcrumb,
   Button as UiButton,
-  ButtonsGroup as UiButtonsGroup,
   Card as UiCard,
   Checkbox as UiCheckbox,
   CodeBlock as UiCodeBlock,
@@ -105,7 +103,6 @@ export const components = {
   Banner,
   Breadcrumb,
   Button,
-  ButtonsGroup,
   Card,
   Checkbox,
   CodeBlock,

@@ -23,6 +23,7 @@
  * <UiRadio v-model="selected" value="b" name="choice" />
  */
 import { computed } from 'vue'
+import { checkableSizeClass } from '../internal/controlSizes.js'
 const props = defineProps({
   modelValue: { type: [String, Number, Boolean], default: null },
   value: { type: [String, Number, Boolean], required: true },
@@ -33,16 +34,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue'])
 
-const sizeClass = computed(() => {
-  switch (props.size) {
-    case 'sm':
-      return 'w-3.5 h-3.5'
-    case 'lg':
-      return 'w-5 h-5'
-    default:
-      return 'w-4 h-4'
-  }
-})
+const sizeClass = computed(() => checkableSizeClass(props.size))
 
 function onChange() {
   emit('update:modelValue', props.value)
