@@ -130,15 +130,15 @@
               <UiSegmented v-model="seg.c" variant="ghost" :options="segOptions" aria-label="c" />
             </div>
             <div class="space-y-2">
-              <p :class="subLabel">variant=solid · shape=rounded</p>
-              <UiSegmented v-model="seg.d" shape="rounded" :options="segOptions" aria-label="d" />
+              <p :class="subLabel">variant=solid · shape=round</p>
+              <UiSegmented v-model="seg.d" shape="round" :options="segOptions" aria-label="d" />
             </div>
             <div class="space-y-2">
-              <p :class="subLabel">variant=outline · shape=rounded</p>
+              <p :class="subLabel">variant=outline · shape=round</p>
               <UiSegmented
                 v-model="seg.h"
                 variant="outline"
-                shape="rounded"
+                shape="round"
                 :options="segOptions"
                 aria-label="h"
               />
@@ -331,16 +331,48 @@
 
           <div :class="panel">
             <p :class="panelLabel">UiRadio</p>
-            <div class="flex flex-wrap items-center gap-4">
-              <label v-for="s in checkableSizes" :key="s" class="flex items-center gap-2 text-sm">
-                <UiRadio :model-value="'x'" value="x" :size="s" :name="'rc-' + s" /> {{ s }} on
-              </label>
-              <label class="flex items-center gap-2 text-sm">
-                <UiRadio :model-value="'y'" value="x" name="ro" /> off
-              </label>
-              <label class="flex items-center gap-2 text-sm text-gray-400">
-                <UiRadio :model-value="'x'" value="x" name="rd" disabled /> disabled
-              </label>
+            <div class="space-y-4">
+              <div class="space-y-2">
+                <p :class="subLabel">A group — one selection at a time</p>
+                <div class="flex flex-wrap items-center gap-4">
+                  <label
+                    v-for="opt in planOptions"
+                    :key="opt.value"
+                    class="flex items-center gap-2 text-sm"
+                  >
+                    <UiRadio v-model="radioPlan" :value="opt.value" name="plan-demo" />
+                    {{ opt.label }}
+                  </label>
+                  <span class="text-xs text-gray-400 dark:text-gray-500">→ {{ radioPlan }}</span>
+                </div>
+              </div>
+              <div class="space-y-2">
+                <p :class="subLabel">Sizes (a group)</p>
+                <div class="flex flex-wrap items-center gap-4">
+                  <label
+                    v-for="s in checkableSizes"
+                    :key="s"
+                    class="flex items-center gap-2 text-sm"
+                  >
+                    <UiRadio v-model="radioSize" :value="s" :size="s" name="size-demo" /> {{ s }}
+                  </label>
+                </div>
+              </div>
+              <div class="space-y-2">
+                <p :class="subLabel">A group with a disabled option</p>
+                <div class="flex flex-wrap items-center gap-4">
+                  <label class="flex items-center gap-2 text-sm">
+                    <UiRadio v-model="radioTier" value="free" name="tier-demo" /> Free
+                  </label>
+                  <label class="flex items-center gap-2 text-sm">
+                    <UiRadio v-model="radioTier" value="pro" name="tier-demo" /> Pro
+                  </label>
+                  <label class="flex items-center gap-2 text-sm text-gray-400">
+                    <UiRadio v-model="radioTier" value="enterprise" name="tier-demo" disabled />
+                    Enterprise
+                  </label>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -524,9 +556,31 @@
           <div :class="panel">
             <p :class="panelLabel">UiStepper</p>
             <div class="space-y-3">
-              <UiStepper v-model="step" :steps="4" />
-              <UiStepper :model-value="1" :steps="3" />
-              <UiStepper :model-value="5" :steps="5" />
+              <div class="flex flex-wrap items-center gap-3">
+                <UiButton
+                  size="sm"
+                  variant="outline"
+                  color="gray"
+                  :disabled="step <= 1"
+                  @click="step = Math.max(1, step - 1)"
+                >
+                  <UiIcon name="mdi:chevron-left" class="h-4 w-4" /> Prev
+                </UiButton>
+                <UiStepper v-model="step" :steps="5" />
+                <UiButton
+                  size="sm"
+                  variant="outline"
+                  color="gray"
+                  :disabled="step >= 5"
+                  @click="step = Math.min(5, step + 1)"
+                >
+                  Next <UiIcon name="mdi:chevron-right" class="h-4 w-4" />
+                </UiButton>
+                <span class="text-sm tabular-nums text-gray-500 dark:text-gray-400">
+                  Step {{ step }} / 5
+                </span>
+              </div>
+              <p class="text-xs text-gray-400 dark:text-gray-500">The dots are clickable too.</p>
             </div>
           </div>
 
@@ -939,7 +993,7 @@ const subLabel = 'text-[11px] font-medium uppercase tracking-wide text-gray-400 
 const buttonVariants = ['solid', 'outline', 'ghost', 'dashed', 'text', 'link']
 const buttonColors = ['primary', 'gray', 'red', 'green', 'amber', 'white']
 const buttonSizes = ['xs', 'sm', 'md', 'lg', 'xl']
-const buttonShapes = ['round', 'pill', 'square', 'circle', 'none']
+const buttonShapes = ['round', 'pill', 'square']
 const badgeColors = ['primary', 'gray', 'red', 'green', 'amber']
 const badgeSizes = ['xs', 'sm', 'md']
 const alertColors = ['red', 'amber', 'green', 'blue', 'gray']
@@ -1065,6 +1119,16 @@ const volume = ref(40)
 // One interactive on/off value per colour×size toggle cell.
 const toggleState = reactive({})
 for (const c of toggleColors) for (const s of toggleSizes) toggleState[c + s] = true
+
+// Radio groups — each `name` shares a single v-model, so picking one clears the rest.
+const planOptions = [
+  { value: 'monthly', label: 'Monthly' },
+  { value: 'yearly', label: 'Yearly' },
+  { value: 'lifetime', label: 'Lifetime' },
+]
+const radioPlan = ref('yearly')
+const radioSize = ref('md')
+const radioTier = ref('free')
 
 const fileName = ref('')
 const onFile = (file) => (fileName.value = file.name)

@@ -63,8 +63,8 @@
  * - `variant="ghost"` — a soft tinted indicator; the active label takes the
  *   accent colour. Like a ghost button.
  *
- * `shape` controls the corners — `pill`, `rounded`, or `square` — and the
- * indicator matches the track's radius.
+ * `shape` controls the corners — `pill`, `round`, or `square` (matching
+ * `UiButton`) — and the indicator matches the track's radius.
  *
  * For an on/off control use `UiToggle`; for many options or a searchable list
  * use `UiSelect`.
@@ -136,10 +136,11 @@ const props = defineProps({
   size: { type: String, default: 'md' },
 
   /**
-   * Corner shape of the track, indicator, and segments.
+   * Corner shape of the track, indicator, and segments. Matches `UiButton`'s
+   * `shape` naming.
    * @type {string}
    * @default 'pill'
-   * @values 'pill' | 'rounded' | 'square'
+   * @values 'pill' | 'round' | 'square'
    */
   shape: { type: String, default: 'pill' },
 
@@ -185,7 +186,7 @@ const gridStyle = computed(() => ({
 // the indicator's corners match the holder's rather than reading as a tighter
 // (or looser) curve inside it.
 const radiusClass = computed(() => {
-  const map = { pill: 'rounded-full', rounded: 'rounded-lg', square: 'rounded-none' }
+  const map = { pill: 'rounded-full', round: 'rounded-lg', square: 'rounded-none' }
   return map[props.shape] ?? map.pill
 })
 

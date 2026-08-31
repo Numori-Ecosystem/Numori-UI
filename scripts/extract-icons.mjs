@@ -23,7 +23,15 @@ const outFile = join(iconsDir, 'mdi.js')
 
 // Icons that are reachable at runtime but not written as a literal in a
 // template (defaults coming from props, or names a host may pass in).
-const ALWAYS_INCLUDE = ['loading', 'close', 'chevron-down', 'chevron-up', 'chevron-right', 'check']
+const ALWAYS_INCLUDE = [
+  'loading',
+  'close',
+  'chevron-down',
+  'chevron-up',
+  'chevron-left',
+  'chevron-right',
+  'check',
+]
 
 const iconSetPath = join(root, 'node_modules', '@iconify-json', 'mdi', 'icons.json')
 

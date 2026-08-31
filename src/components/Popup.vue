@@ -108,6 +108,9 @@ const clampedPos = ref({ left: 0, top: 0 })
 const positionStyle = computed(() => ({
   left: clampedPos.value.left + 'px',
   top: clampedPos.value.top + 'px',
+  // Inline (not a Tailwind class) so the popup reliably scales in from its
+  // top-left corner rather than drifting in from its centre.
+  transformOrigin: 'top left',
 }))
 
 // Clamp the panel position so it stays within the viewport (8px margin)

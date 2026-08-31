@@ -1,11 +1,17 @@
 <template>
-  <component
-    :is="isInteractive ? 'button' : 'div'"
-    :type="isInteractive ? 'button' : undefined"
+  <!-- A <div role="button"> rather than a real <button> when interactive: the
+       suffix slot commonly holds interactive controls (UiToggle, UiSelect —
+       both <button>s), and nesting a <button> inside a <button> is invalid HTML
+       the browser restructures, which breaks SSR hydration. A <div> can legally
+       contain those controls. -->
+  <div
     class="w-full flex items-center gap-3 text-sm text-left transition-colors"
     :class="[sizeClass, colorClass]"
-    :disabled="isInteractive ? disabled : undefined"
+    :role="isInteractive ? 'button' : undefined"
+    :tabindex="isInteractive && !disabled ? 0 : undefined"
+    :aria-disabled="isInteractive && disabled ? 'true' : undefined"
     @click="handleClick"
+    @keydown="onKeydown"
   >
     <UiIcon
       v-if="icon"
@@ -29,7 +35,7 @@
         />
       </slot>
     </div>
-  </component>
+  </div>
 </template>
 
 <script setup>
@@ -122,6 +128,16 @@ const handleClick = () => {
     props.selectRef?.toggle?.()
   } else if (props.clickable) {
     emit('click')
+  }
+}
+
+// Keep the row keyboard-operable now that it is a div[role=button] rather than
+// a native button.
+const onKeydown = (e) => {
+  if (!isInteractive.value || props.disabled) return
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault()
+    handleClick()
   }
 }
 

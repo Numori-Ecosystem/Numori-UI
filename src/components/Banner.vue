@@ -7,17 +7,28 @@
     leave-from-class="max-h-24 opacity-100"
     leave-to-class="max-h-0 opacity-0"
   >
-    <component
-      :is="clickable ? 'button' : 'div'"
+    <div
       v-if="show"
-      class="w-full shrink-0 overflow-hidden text-xs font-medium"
-      :class="[colorClass, clickable && 'cursor-pointer text-left']"
+      class="relative w-full shrink-0 overflow-hidden text-xs font-medium"
+      :class="colorClass"
       :style="safeArea ? { paddingTop: 'env(safe-area-inset-top, 0px)' } : undefined"
-      :type="clickable ? 'button' : undefined"
       role="status"
-      @click="clickable && emit('click')"
     >
-      <div class="relative flex items-center justify-center gap-2 px-4 py-1.5">
+      <!-- Whole-banner click target as a full-cover button that is a *sibling*
+           of the dismiss button, never its ancestor. Nesting a <button> inside
+           a <button> is invalid HTML: the browser restructures it, so the
+           hydrated DOM would no longer match the server markup. -->
+      <button
+        v-if="clickable"
+        type="button"
+        class="absolute inset-0 z-0 cursor-pointer"
+        :aria-label="message || undefined"
+        @click="emit('click')"
+      />
+      <div
+        class="relative z-10 flex items-center justify-center gap-2 px-4 py-1.5"
+        :class="clickable ? 'pointer-events-none' : ''"
+      >
         <UiIcon v-if="icon" :name="icon" class="w-3.5 h-3.5 shrink-0" />
         <span
           ><slot>{{ message }}</slot></span
@@ -26,14 +37,14 @@
         <button
           v-if="dismissible"
           type="button"
-          class="absolute right-3 inline-flex items-center opacity-80 hover:opacity-100"
+          class="pointer-events-auto absolute right-3 inline-flex items-center opacity-80 hover:opacity-100"
           :aria-label="dismissLabel"
           @click.stop="emit('dismiss')"
         >
           <UiIcon name="mdi:close" class="w-3.5 h-3.5" />
         </button>
       </div>
-    </component>
+    </div>
   </Transition>
 </template>
 

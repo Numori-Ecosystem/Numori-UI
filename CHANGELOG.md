@@ -11,12 +11,16 @@ versions are fixes.
 
 ### Changed (breaking)
 
+- **`UiButton` shapes trimmed to `round` / `pill` / `square`.** The old `circle`
+  and `none` were redundant — `circle` was identical to `pill` (`rounded-full`)
+  and `none` collapsed to `round`. The set now matches `UiSegmented`'s `shape`.
+  For a circular icon button, use `shape="pill"` with `icon-only`.
 - **`UiButtonsGroup` removed; its role is now covered by `UiSegmented`.** The two
   were the same control — single-select from a small row of segments — with
   different looks. `UiSegmented`'s `variant` prop mirrors `UiButton` — `solid`
   (default), `outline`, and `ghost` — so the two read as one family, and the
   sliding indicator animates as the selection changes in every variant. `shape`
-  is `pill` (default), `rounded`, or `square`, and the indicator matches the
+  is `pill` (default), `round`, or `square`, and the indicator matches the
   track's radius. Plus a `block` full-width mode and per-option `title`. Migrate
   a toolbar/tabs `UiButtonsGroup` by switching the tag to `UiSegmented`;
   icon-only toolbars use options that carry an `icon` and no `label`.

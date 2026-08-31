@@ -277,7 +277,14 @@ const reposition = () => {
   const rect = el.getBoundingClientRect()
   const spaceBelow = window.innerHeight - rect.bottom
   const openUp = spaceBelow < 260 && rect.top > spaceBelow
-  const style = { left: `${rect.left}px`, minWidth: `${rect.width}px` }
+  // Inline transform-origin (not a Tailwind class) so the panel reliably scales
+  // in from the edge nearest the trigger — top when dropping down, bottom when
+  // dropping up — instead of drifting in from its centre.
+  const style = {
+    left: `${rect.left}px`,
+    minWidth: `${rect.width}px`,
+    transformOrigin: openUp ? 'bottom center' : 'top center',
+  }
   if (props.block) style.width = `${rect.width}px`
   if (openUp) style.bottom = `${window.innerHeight - rect.top + 4}px`
   else style.top = `${rect.bottom + 4}px`

@@ -12,7 +12,7 @@
       :leave-from-class="transitionClasses.leaveFrom"
       :leave-to-class="transitionClasses.leaveTo"
     >
-      <div v-show="isOpen" :class="panelClasses">
+      <div v-show="isOpen" :class="panelClasses" :style="{ transformOrigin: panelOrigin }">
         <slot :close="close" />
       </div>
     </Transition>
@@ -107,6 +107,15 @@ const panelClasses = computed(() => {
   // `p-1` (not just `py-1`) insets the rows so their rounded hover highlight
   // reads as a chip with breathing room from the panel edge.
   return `absolute z-50 ${MENU_PANEL_CLASS} p-1 ${props.width} ${align} ${dropDir}`
+})
+
+// Inline transform-origin (not a Tailwind class, so it needs no build step to
+// take effect): the panel scales in from the corner nearest the trigger rather
+// than drifting in from its centre.
+const panelOrigin = computed(() => {
+  const y = props.drop === 'up' ? 'bottom' : 'top'
+  const x = props.align === 'right' ? 'right' : 'left'
+  return `${y} ${x}`
 })
 
 // Use slide-up transition for drop="up", scale transition for drop="down"

@@ -44,6 +44,7 @@
         v-if="showSub && !disabled && !isMobile"
         class="absolute top-0 w-52 py-1 z-50"
         :class="[MENU_PANEL_CLASS, alignLeft ? 'right-full mr-1' : 'left-full ml-1']"
+        :style="{ transformOrigin: alignLeft ? 'top right' : 'top left' }"
       >
         <slot />
       </div>

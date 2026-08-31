@@ -105,10 +105,11 @@ const props = defineProps({
   size: { type: String, default: 'md' },
 
   /**
-   * Border-radius shape of the button.
+   * Border-radius shape of the button, matching `UiSegmented`'s `shape`.
+   * For a circular icon button, combine `shape="pill"` with `icon-only`.
    * @type {string}
    * @default 'round'
-   * @values 'round' (rounded-lg) | 'pill' (rounded-full) | 'square' (rounded-none) | 'circle' (rounded-full) | 'none'
+   * @values 'round' (rounded-lg) | 'pill' (rounded-full) | 'square' (rounded-none)
    */
   shape: { type: String, default: 'round' },
 
@@ -243,8 +244,6 @@ const shapeClasses = computed(() => {
     round: 'rounded-lg',
     pill: 'rounded-full',
     square: 'rounded-none',
-    circle: 'rounded-full',
-    none: '',
   }
   return map[props.shape] || map.round
 })
