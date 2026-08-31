@@ -11,6 +11,12 @@ versions are fixes.
 
 ### Changed (breaking)
 
+- **`UiComparisonTable` replaced by `UiTable`.** Comparison is now one
+  configuration of a general data table rather than its own component. Drive
+  `UiTable` with `columns` and `rows`; to reproduce the comparison table, mark
+  the label column `header: true`, the featured column `highlight: true`, and
+  give value columns an `icon` (e.g. a tick and a dash). A `#cell` scoped slot
+  handles custom cell rendering.
 - **`UiButton` shapes trimmed to `round` / `pill` / `square`.** The old `circle`
   and `none` were redundant — `circle` was identical to `pill` (`rounded-full`)
   and `none` collapsed to `round`. The set now matches `UiSegmented`'s `shape`.

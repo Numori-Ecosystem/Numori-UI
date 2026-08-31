@@ -70,7 +70,6 @@ const {
   UiButton,
   UiCheckbox,
   UiCodeBlock,
-  UiComparisonTable,
   UiDropdown,
   UiDropdownItem,
   UiFormField,
@@ -88,6 +87,7 @@ const {
   UiSpinner,
   UiSegmented,
   UiStepper,
+  UiTable,
   UiThemeToggle,
   UiToast,
   UiToggle,
@@ -110,11 +110,13 @@ await check(
           DropdownItem: { icon: 'mdi:pencil', label: 'Edit' },
           DropdownSubmenu: { icon: 'mdi:cog-outline', label: 'Settings' },
           CodeBlock: { code: 'npm install numori-ui' },
-          ComparisonTable: {
-            caption: 'Comparison',
-            rows: [{ key: 'a', feature: 'Feature', primary: 'Yes', secondary: 'No' }],
-            primaryLabel: 'Ours',
-            secondaryLabel: 'Theirs',
+          Table: {
+            caption: 'Demo',
+            columns: [
+              { key: 'a', label: 'A' },
+              { key: 'b', label: 'B' },
+            ],
+            rows: [{ a: '1', b: '2' }],
           },
         }
         return h(lib[`Ui${name}`], required[name] ?? {})
@@ -474,15 +476,32 @@ await check(
 )
 
 await check(
-  'ComparisonTable renders a captioned table with its rows',
+  'Table renders columns, rows and a caption',
   () =>
-    h(UiComparisonTable, {
-      caption: 'How it compares',
-      primaryLabel: 'Numori',
-      secondaryLabel: 'The usual',
-      rows: [{ key: 'oss', feature: 'Open source', primary: 'All of it', secondary: 'Some' }],
+    h(UiTable, {
+      caption: 'Team',
+      columns: [
+        { key: 'name', label: 'Name' },
+        { key: 'role', label: 'Role' },
+      ],
+      rows: [{ name: 'Ada Lovelace', role: 'Engineer' }],
     }),
-  ['<table', '<caption', 'How it compares', 'Open source', 'Numori', 'The usual', 'All of it'],
+  ['<table', '<caption', 'Team', 'Name', 'Role', 'Ada Lovelace', 'Engineer'],
+)
+
+await check(
+  'Table comparison config highlights a column, adds row headers and icons',
+  () =>
+    h(UiTable, {
+      caption: 'How it compares',
+      columns: [
+        { key: 'feature', label: 'Feature', header: true },
+        { key: 'numori', label: 'Numori', highlight: true, icon: 'mdi:check-circle' },
+        { key: 'usual', label: 'The usual', icon: 'mdi:minus-circle-outline' },
+      ],
+      rows: [{ feature: 'Open source', numori: 'All of it', usual: 'Some' }],
+    }),
+  ['<th', 'scope="row"', 'Feature', 'Numori', 'bg-primary-50', 'Open source', '<svg'],
 )
 
 /* ── Plugin behaviour ───────────────────────────────────────────────── */

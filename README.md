@@ -313,7 +313,7 @@ built-in validation), `UiSelect` (searchable, groupable, teleported panel), `UiC
 
 **Layout & display** — `UiCard` (the surface primitive, with interactive and highlighted states),
 `UiSectionHeading` (eyebrow / heading / standfirst), `UiBreadcrumb`, `UiIconTile` (tinted icon tile),
-`UiComparisonTable` (accessible two-way comparison), `UiCodeBlock` (copyable snippet), `UiListMenu`,
+`UiTable` (data table with a built-in comparison mode), `UiCodeBlock` (copyable snippet), `UiListMenu`,
 `UiListMenuItem`, `UiDivider`, `UiAvatar`, `UiKbd`, `UiIcon`
 
 External classes always win. `UiButton` merges them with
@@ -464,7 +464,7 @@ that outgrows the codemod fails loudly instead of shipping broken.
 
 See [CHANGELOG.md](./CHANGELOG.md) for the release history. The current release is
 **0.3.0**, which adds `UiToast`, `UiBanner`, `UiSpinner`, `UiThemeToggle`, `UiCodeBlock` and
-`UiComparisonTable`.
+`UiTable`.
 
 ## Licence and attribution
 

@@ -18,7 +18,6 @@ import Button from './Button.vue'
 import Card from './Card.vue'
 import Checkbox from './Checkbox.vue'
 import CodeBlock from './CodeBlock.vue'
-import ComparisonTable from './ComparisonTable.vue'
 import Divider from './Divider.vue'
 import Dropdown from './Dropdown.vue'
 import DropdownItem from './DropdownItem.vue'
@@ -43,6 +42,7 @@ import Select from './Select.vue'
 import Slider from './Slider.vue'
 import Spinner from './Spinner.vue'
 import Stepper from './Stepper.vue'
+import Table from './Table.vue'
 import ThemeToggle from './ThemeToggle.vue'
 import Toast from './Toast.vue'
 import Toggle from './Toggle.vue'
@@ -59,7 +59,6 @@ export {
   Card as UiCard,
   Checkbox as UiCheckbox,
   CodeBlock as UiCodeBlock,
-  ComparisonTable as UiComparisonTable,
   Divider as UiDivider,
   Dropdown as UiDropdown,
   DropdownItem as UiDropdownItem,
@@ -84,6 +83,7 @@ export {
   Slider as UiSlider,
   Spinner as UiSpinner,
   Stepper as UiStepper,
+  Table as UiTable,
   ThemeToggle as UiThemeToggle,
   Toast as UiToast,
   Toggle as UiToggle,
@@ -106,7 +106,6 @@ export const components = {
   Card,
   Checkbox,
   CodeBlock,
-  ComparisonTable,
   Divider,
   Dropdown,
   DropdownItem,
@@ -131,6 +130,7 @@ export const components = {
   Slider,
   Spinner,
   Stepper,
+  Table,
   ThemeToggle,
   Toast,
   Toggle,

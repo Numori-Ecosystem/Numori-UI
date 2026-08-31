@@ -593,13 +593,21 @@
           </div>
 
           <div :class="[panel, 'sm:col-span-2']">
-            <p :class="panelLabel">UiComparisonTable</p>
-            <UiComparisonTable
-              caption="How Numori compares"
-              primary-label="Numori"
-              secondary-label="The usual suite"
-              :rows="comparisonRows"
-            />
+            <p :class="panelLabel">UiTable</p>
+            <div class="space-y-4">
+              <div class="space-y-2">
+                <p :class="subLabel">Data table</p>
+                <UiTable caption="Team" :columns="teamColumns" :rows="teamRows" />
+              </div>
+              <div class="space-y-2">
+                <p :class="subLabel">Comparison — header column + highlight + per-column icons</p>
+                <UiTable
+                  caption="How Numori compares"
+                  :columns="compareColumns"
+                  :rows="compareRows"
+                />
+              </div>
+            </div>
           </div>
 
           <div :class="[panel, 'sm:col-span-2']">
@@ -1064,20 +1072,30 @@ const breadcrumbItems = [
   { label: 'Components', href: '#' },
   { label: 'Breadcrumb' },
 ]
-const comparisonRows = [
+const teamColumns = [
+  { key: 'name', label: 'Name' },
+  { key: 'role', label: 'Role' },
+  { key: 'commits', label: 'Commits', align: 'right' },
+]
+const teamRows = [
+  { key: 'ada', name: 'Ada Lovelace', role: 'Engineer', commits: 128 },
+  { key: 'grace', name: 'Grace Hopper', role: 'Lead', commits: 342 },
+  { key: 'alan', name: 'Alan Turing', role: 'Research', commits: 87 },
+]
+const compareColumns = [
+  { key: 'feature', label: 'Feature', header: true },
+  { key: 'numori', label: 'Numori', highlight: true, icon: 'mdi:check-circle' },
+  { key: 'usual', label: 'The usual suite', icon: 'mdi:minus-circle-outline' },
+]
+const compareRows = [
   {
     key: 'oss',
     feature: 'Open source',
-    primary: 'Entire ecosystem',
-    secondary: 'The client, sometimes',
+    numori: 'Entire ecosystem',
+    usual: 'The client, sometimes',
   },
-  {
-    key: 'sync',
-    feature: 'Sync',
-    primary: 'End-to-end encrypted',
-    secondary: 'Readable on the server',
-  },
-  { key: 'price', feature: 'Pricing', primary: 'One flat price', secondary: 'Per-seat tiers' },
+  { key: 'sync', feature: 'Sync', numori: 'End-to-end encrypted', usual: 'Readable on the server' },
+  { key: 'price', feature: 'Pricing', numori: 'One flat price', usual: 'Per-seat tiers' },
 ]
 
 // ── Theme (see nuxt.config: <html class="dark"> by default) ──
