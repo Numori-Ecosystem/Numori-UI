@@ -1,6 +1,6 @@
 # Numori UI
 
-The Numori design system as a standalone Vue 3 component library. 39 components, Tailwind CSS v4, no
+The Numori design system as a standalone Vue 3 component library. 38 components, Tailwind CSS v4, no
 TypeScript, consumable as a **Nuxt module** or a **Vite plugin**.
 
 Extracted from [Numori Notes](https://github.com/Numori-Ecosystem/Numori-Notes), where these
@@ -133,7 +133,7 @@ import './style.css'
 createApp(App).use(createNumoriUI({ UiButton, UiModal })).mount('#app')
 ```
 
-There is also `app.use(NumoriUI)`, which registers all 40 components in one line — convenient for
+There is also `app.use(NumoriUI)`, which registers all 39 components in one line — convenient for
 prototyping, but it bundles all of them. See [Tree-shaking](#tree-shaking).
 
 ## Styling
@@ -235,8 +235,8 @@ external, so the numbers are Numori UI's own code:
 only import what a template references, so nothing further is needed — verified by checking that
 `Numpad`, `Popup` and `Prompt` are absent from the Nuxt playground's client bundle.
 
-**`app.use(NumoriUI)` is the one path that is not tree-shakeable.** To register all 40 components it
-has to reference all 40, so they all end up in your bundle. The `include` option does not change
+**`app.use(NumoriUI)` is the one path that is not tree-shakeable.** To register all 39 components it
+has to reference all 39, so they all end up in your bundle. The `include` option does not change
 this — it controls registration, not bundling. Use `createNumoriUI` instead when size matters:
 
 ```js
@@ -387,7 +387,7 @@ app.use(NumoriUI, {
 })
 ```
 
-Registers all 40 components, and bundles all of them — reach for `createNumoriUI` when that matters:
+Registers all 39 components, and bundles all of them — reach for `createNumoriUI` when that matters:
 
 ```js
 app.use(createNumoriUI({ UiButton, UiModal }, { icons: { component: MyIcon } }))
@@ -421,7 +421,7 @@ into the component on the source path but emit a _second_ CSS file on the bundle
 with one CSS import in some setups and two in others.
 
 **SSR-safe.** Numori Notes is a client-only SPA and never exercised server rendering, so the
-extraction fixed several components that touched `document` or `window` during setup. All 39 render
+extraction fixed several components that touched `document` or `window` during setup. All 38 render
 under strict SSR with no DOM globals, verified on every build.
 
 ## Development
@@ -463,8 +463,10 @@ that outgrows the codemod fails loudly instead of shipping broken.
 ## Changelog
 
 See [CHANGELOG.md](./CHANGELOG.md) for the release history. The current release is
-**0.3.0**, which adds `UiToast`, `UiBanner`, `UiSpinner`, `UiThemeToggle`, `UiCodeBlock` and
-`UiTable`.
+**0.4.0**, a consolidation-and-polish release: `UiButtonsGroup` folds into `UiSegmented` and
+`UiComparisonTable` into a general `UiTable`, `UiButton` shapes are trimmed to `round` / `pill` /
+`square`, and a class of SSR hydration bugs is fixed. It is a breaking release — see the changelog
+for migration notes.
 
 ## Licence and attribution
 

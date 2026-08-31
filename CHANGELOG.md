@@ -7,16 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 While the library is pre-1.0, minor versions may add components and options; patch
 versions are fixes.
 
-## [Unreleased]
+## [0.4.0] — 2026-08-31
+
+A consolidation-and-polish release. Two components fold into more capable,
+cohesive ones, related controls gain matching APIs, and a class of SSR
+hydration bugs is fixed. The library is now 38 components (39 registered tags,
+including `UiIcon`).
+
+### Added
+
+- **`UiTable`** — a general, accessible data table: `columns` / `rows`,
+  per-column alignment, row-header columns, an optional per-column leading
+  `icon`, a highlightable column, and a `#cell` scoped slot for custom cells.
+  Configuring `header` + `highlight` + `icon` columns reproduces the old
+  comparison table, so comparison is now a feature rather than a component.
+- **`UiSegmented`** gains a `variant` prop matching `UiButton` — `solid`
+  (default), `outline`, `ghost` — a `square` shape, a `block` full-width mode,
+  and per-option `title` and `disabled`. The sliding indicator now animates in
+  every variant. (Its previous `rounded` shape is now `round`, matching
+  `UiButton`.)
+- `mdi:chevron-left` added to the bundled icon set, completing the nav-chevron
+  family (`up` / `down` / `left` / `right`).
 
 ### Changed (breaking)
 
-- **`UiComparisonTable` replaced by `UiTable`.** Comparison is now one
-  configuration of a general data table rather than its own component. Drive
-  `UiTable` with `columns` and `rows`; to reproduce the comparison table, mark
-  the label column `header: true`, the featured column `highlight: true`, and
-  give value columns an `icon` (e.g. a tick and a dash). A `#cell` scoped slot
-  handles custom cell rendering.
+- **`UiComparisonTable` removed, replaced by the new `UiTable`** (see Added).
+  Comparison is now a configuration of a general data table. Migrate by moving
+  rows/labels into `UiTable`'s `columns` + `rows`: mark the label column
+  `header: true`, the featured column `highlight: true`, and give value columns
+  an `icon`.
 - **`UiButton` shapes trimmed to `round` / `pill` / `square`.** The old `circle`
   and `none` were redundant — `circle` was identical to `pill` (`rounded-full`)
   and `none` collapsed to `round`. The set now matches `UiSegmented`'s `shape`.
@@ -30,6 +49,36 @@ versions are fixes.
   track's radius. Plus a `block` full-width mode and per-option `title`. Migrate
   a toolbar/tabs `UiButtonsGroup` by switching the tag to `UiSegmented`;
   icon-only toolbars use options that carry an `icon` and no `label`.
+
+### Fixed
+
+- **SSR hydration mismatches from invalid nested `<button>`s.** `UiBanner` (when
+  `clickable` + `dismissible`) and `UiListMenuItem` (an interactive row with an
+  interactive suffix such as `UiToggle` or `UiSelect`) nested a `<button>` inside
+  a `<button>`, which browsers restructure — so the hydrated DOM no longer
+  matched the server markup and the tree re-patched on load (a visible "settling"
+  wobble). `UiBanner` now uses a full-cover click target that is a sibling of the
+  dismiss control, and `UiListMenuItem`'s interactive root is a keyboard-operable
+  `<div role="button">`. No nested interactive elements, no mismatch.
+- **`UiFileInput` did not open the picker when its trigger was a button.** A
+  `<label>` skips forwarding a click to its control when the click lands on an
+  interactive descendant; the wrapper now handles the click itself, so any
+  trigger content works.
+- **Floating panels drifted while opening.** `UiSelect`, `UiDropdown`, `UiPopup`
+  and `UiDropdownSubmenu` now scale in from the edge nearest their trigger
+  (transform-origin) instead of expanding from their centre.
+- **`UiNumpad` key contrast.** Hover used a non-existent token in dark mode and
+  the page-background colour in light mode; keys now use a proper hover/active
+  progression in both themes.
+- **`UiInput` number steppers.** The stacked-chevron columns were too narrow and
+  their buttons did not fill the column; both are corrected.
+- **Menu-row hover highlight.** `UiButton`'s `menu-item` and `list-item`
+  variants — and the `UiDropdownItem` / `UiDropdown` / `UiListMenu` rows built on
+  them — now round their hover/active highlight instead of drawing a square that
+  poked past the rounded menu panel. `UiDropdown` also insets its rows so the
+  highlight reads as a chip.
+- **`UiNumpad` keys keep their size** via a minimum width, rather than shrinking
+  in narrow or flex containers.
 
 ### Internal
 
