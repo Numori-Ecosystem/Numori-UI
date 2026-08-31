@@ -4,25 +4,24 @@
     :aria-label="ariaLabel"
     class="relative p-1"
     :class="[
-      containerLayoutClass,
-      trackShapeClass,
+      block ? 'grid w-full' : 'inline-grid',
+      radiusClass,
       'border border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-900',
     ]"
-    :style="variant === 'pill' ? gridStyle : undefined"
+    :style="gridStyle"
   >
     <!--
-      Pill variant: a single indicator slides between segments rather than each
-      segment owning its own background, so the movement animates. Segments are
-      equal-width (grid columns), so the pill's width is one column and it
-      translates by whole columns. Absent in the `solid` variant, where the
-      active segment carries its own background instead.
+      A single indicator slides between segments, so changing the selection
+      animates in every variant. Segments are equal-width grid columns, so the
+      indicator is one column wide and translates by whole columns. The variant
+      only changes how the indicator looks (accent fill vs raised surface); the
+      sliding mechanism is shared.
     -->
     <span
-      v-if="variant === 'pill'"
       aria-hidden="true"
-      class="pointer-events-none absolute bottom-1 left-1 top-1 bg-primary-500 shadow-sm transition-transform duration-300 ease-out motion-reduce:transition-none"
-      :class="segmentShapeClass"
-      :style="pillStyle"
+      class="pointer-events-none absolute bottom-1 left-1 top-1 shadow-sm transition-transform duration-300 ease-out motion-reduce:transition-none"
+      :class="[radiusClass, indicatorClass]"
+      :style="indicatorStyle"
     />
 
     <button
@@ -33,12 +32,7 @@
       :disabled="option.disabled"
       :title="option.title || undefined"
       class="relative z-10 inline-flex items-center justify-center gap-1.5 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50"
-      :class="[
-        buttonSizeClass,
-        segmentShapeClass,
-        block ? 'flex-1' : '',
-        segmentStateClass(option),
-      ]"
+      :class="[buttonSizeClass, radiusClass, isActive(option) ? activeTextClass : idleTextClass]"
       @click="select(option)"
     >
       <UiIcon v-if="option.icon" :name="option.icon" :class="iconSizeClass" />
@@ -50,24 +44,32 @@
 <script setup>
 /**
  * UiSegmented — a segmented control: pick one of a few named options from a row
- * of segments.
+ * of segments, with an indicator that slides to the active choice.
  *
  * This is a set of toggle buttons (`role="group"` + `aria-pressed`), not a
  * switch, because the choice is between named options rather than on/off — "the
- * second option is off" is not something a screen reader should say.
+ * second option is off" is not something a screen reader should say. Segments
+ * are equal width so the indicator can slide by whole columns, and the slide
+ * animates in both variants.
  *
- * Two appearances, both driven by the same options/v-model API:
+ * The `variant` values match `UiButton`'s — `solid`, `outline`, `ghost` — so a
+ * segmented control sits alongside buttons as part of one visual family. The
+ * indicator slides (and animates) to the active choice in every variant.
  *
- * - `variant="pill"` (default) — equal-width segments with a single pill that
- *   slides to the active choice. The modern segmented-control look.
- * - `variant="solid"` — connected buttons where the active one carries a raised
- *   white background. Covers the toolbar / tab-strip use case: pass options with
- *   only an `icon` for an icon toolbar, or with `label`s for text tabs.
+ * - `variant="solid"` (default) — a filled accent indicator; the active label
+ *   goes white. Like a solid button.
+ * - `variant="outline"` — a bordered accent indicator; the active label takes
+ *   the accent colour. Like an outline button.
+ * - `variant="ghost"` — a soft tinted indicator; the active label takes the
+ *   accent colour. Like a ghost button.
+ *
+ * `shape` controls the corners — `pill`, `rounded`, or `square` — and the
+ * indicator matches the track's radius.
  *
  * For an on/off control use `UiToggle`; for many options or a searchable list
  * use `UiSelect`.
  *
- * @example Billing period (sliding pill)
+ * @example Billing period (solid, the default)
  * <UiSegmented
  *   v-model="billing"
  *   :options="[
@@ -77,10 +79,11 @@
  *   aria-label="Billing period"
  * />
  *
- * @example Icon toolbar (connected buttons)
+ * @example Icon toolbar (outline, square corners)
  * <UiSegmented
  *   v-model="view"
- *   variant="solid"
+ *   variant="outline"
+ *   shape="square"
  *   :options="[
  *     { value: 'grid', icon: 'mdi:view-grid', title: 'Grid' },
  *     { value: 'list', icon: 'mdi:view-list', title: 'List' },
@@ -88,8 +91,8 @@
  *   aria-label="View"
  * />
  *
- * @example Full-width text tabs
- * <UiSegmented v-model="tab" variant="solid" block :options="tabs" />
+ * @example Full-width ghost tabs
+ * <UiSegmented v-model="tab" variant="ghost" block :options="tabs" />
  *
  * @emits {string|number} update:modelValue — the chosen option's `value`
  */
@@ -113,14 +116,16 @@ const props = defineProps({
   options: { type: Array, required: true },
 
   /**
-   * Appearance.
-   * - 'pill' — equal-width segments with a sliding indicator (default).
-   * - 'solid' — connected buttons; the active one carries a white background.
+   * Active-segment appearance, mirroring the equivalent `UiButton` variants so
+   * the two feel like one family. The sliding indicator animates in every case.
+   * - 'solid' — a filled accent indicator; the active label goes white (default).
+   * - 'outline' — a bordered accent indicator; the active label takes the accent.
+   * - 'ghost' — a soft tinted indicator; the active label takes the accent.
    * @type {string}
-   * @default 'pill'
-   * @values 'pill' | 'solid'
+   * @default 'solid'
+   * @values 'solid' | 'outline' | 'ghost'
    */
-  variant: { type: String, default: 'pill' },
+  variant: { type: String, default: 'solid' },
 
   /**
    * Size preset controlling padding and font size.
@@ -131,10 +136,10 @@ const props = defineProps({
   size: { type: String, default: 'md' },
 
   /**
-   * Corner shape of the track and segments.
+   * Corner shape of the track, indicator, and segments.
    * @type {string}
    * @default 'pill'
-   * @values 'pill' | 'rounded'
+   * @values 'pill' | 'rounded' | 'square'
    */
   shape: { type: String, default: 'pill' },
 
@@ -171,26 +176,18 @@ function select(option) {
   emit('update:modelValue', option.value)
 }
 
-// ── Layout ────────────────────────────────────────────────
-// Pill needs equal-width grid columns for the sliding maths; solid is a flex
-// row so connected buttons size to content (or share width when `block`).
-const containerLayoutClass = computed(() => {
-  if (props.variant === 'pill') return props.block ? 'grid w-full' : 'inline-grid'
-  return props.block ? 'flex w-full' : 'inline-flex'
-})
-
 const gridStyle = computed(() => ({
   gridTemplateColumns: `repeat(${count.value}, minmax(0, 1fr))`,
 }))
 
 // ── Shape ─────────────────────────────────────────────────
-const trackShapeClass = computed(() => (props.shape === 'rounded' ? 'rounded-xl' : 'rounded-full'))
-// Every segment shares the same rounding so the active highlight (solid) or the
-// sliding pill both read as a consistently rounded chip — including middle
-// segments, which the old connected-corner scheme left square when selected.
-const segmentShapeClass = computed(() =>
-  props.shape === 'rounded' ? 'rounded-lg' : 'rounded-full',
-)
+// The track, the sliding indicator, and the segments all share one radius so
+// the indicator's corners match the holder's rather than reading as a tighter
+// (or looser) curve inside it.
+const radiusClass = computed(() => {
+  const map = { pill: 'rounded-full', rounded: 'rounded-lg', square: 'rounded-none' }
+  return map[props.shape] ?? map.pill
+})
 
 // ── Size ──────────────────────────────────────────────────
 const buttonSizeClass = computed(() =>
@@ -198,19 +195,24 @@ const buttonSizeClass = computed(() =>
 )
 const iconSizeClass = computed(() => (props.size === 'sm' ? 'size-3.5' : 'size-4'))
 
-// ── Segment colour by state × variant ─────────────────────
+// ── Variant: indicator look + active label colour ─────────
+// These mirror UiButton's solid / outline / ghost variants (primary colour) so
+// a segmented control reads as part of the same family as the buttons near it.
+const indicatorClass = computed(() => {
+  const map = {
+    solid: 'bg-primary-600 shadow-sm',
+    outline: 'border border-primary-500',
+    ghost: 'bg-primary-50 dark:bg-primary-900/20',
+  }
+  return map[props.variant] ?? map.solid
+})
+const activeTextClass = computed(() =>
+  props.variant === 'solid' ? 'text-white' : 'text-primary-600 dark:text-primary-400',
+)
 const idleTextClass =
   'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100'
 
-const segmentStateClass = (option) => {
-  if (!isActive(option)) return idleTextClass
-  // Pill supplies the active background itself; the label just goes white.
-  if (props.variant === 'pill') return 'text-white'
-  // Solid: the active segment carries a raised white surface.
-  return 'bg-white text-primary-600 shadow-sm dark:bg-gray-700 dark:text-primary-400'
-}
-
-const pillStyle = computed(() => ({
+const indicatorStyle = computed(() => ({
   // Track padding is p-1 (0.25rem) each side, so the usable width is
   // `100% - 0.5rem`; one segment is that divided by the option count.
   width: `calc((100% - 0.5rem) / ${count.value})`,

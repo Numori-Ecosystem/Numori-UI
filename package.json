@@ -85,6 +85,7 @@
     "build": "node scripts/build.mjs",
     "build:lib": "vite build",
     "icons": "node scripts/extract-icons.mjs",
+    "playground:icons": "node scripts/playground-icons.mjs",
     "sync": "node scripts/sync-from-notes.mjs",
     "dev:nuxt": "npm --prefix playground/nuxt run dev",
     "dev:vite": "npm --prefix playground/vite run dev",

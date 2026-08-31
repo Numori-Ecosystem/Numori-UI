@@ -298,8 +298,8 @@ Every component is documented with JSDoc at the top of its source file, includin
 slots and worked examples. Prefixes below assume the default `Ui`.
 
 **Actions** — `UiButton` (8 variants × 6 colours × 5 sizes × 5 shapes),
-`UiSegmented` (single-select segmented control: `pill` sliding indicator or `solid` connected
-buttons / icon toolbar), `UiThemeToggle` (stateless light/dark button)
+`UiSegmented` (single-select segmented control with an animated sliding indicator; `solid`/`outline`/`ghost`
+variants matching `UiButton`; `pill`/`rounded`/`square` shapes), `UiThemeToggle` (stateless light/dark button)
 
 **Forms** — `UiInput` (text, number with steppers, password with toggle, email, phone, textarea,
 built-in validation), `UiSelect` (searchable, groupable, teleported panel), `UiCheckbox`, `UiRadio`,

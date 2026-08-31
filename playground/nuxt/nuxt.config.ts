@@ -1,4 +1,5 @@
 import tailwindcss from '@tailwindcss/vite'
+import { extraIcons } from './app/extra-icons.js'
 
 // Nuxt playground for Numori UI.
 //
@@ -25,6 +26,12 @@ export default defineNuxtConfig({
 
   numoriUi: {
     prefix: 'Ui',
+    // The library bundles only the icons its own components use; the showcase
+    // draws many more, so it registers the extras via the module's escape hatch.
+    // Regenerate the map with `npm run playground:icons`.
+    icons: {
+      extra: extraIcons,
+    },
   },
 
   css: ['~/assets/css/main.css'],

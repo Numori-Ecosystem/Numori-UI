@@ -298,22 +298,34 @@ const segmentedOptions = [
 ]
 
 await check(
-  'Segmented (pill) marks the active segment and shows the sliding pill',
+  'Segmented variant=solid (default) fills the active segment with the accent',
   () => h(UiSegmented, { modelValue: 'a', options: segmentedOptions, ariaLabel: 'Choice' }),
   [
     'role="group"',
     'aria-pressed="true"',
     'aria-pressed="false"',
-    'bg-primary-500',
+    'bg-primary-600',
     'Alpha',
     'Beta',
   ],
 )
 
 await check(
-  'Segmented variant=solid gives the active segment a raised surface',
-  () => h(UiSegmented, { variant: 'solid', modelValue: 'a', options: segmentedOptions }),
-  ['role="group"', 'aria-pressed="true"', 'bg-white', 'text-primary-600'],
+  'Segmented variant=outline borders the active segment (like an outline button)',
+  () => h(UiSegmented, { variant: 'outline', modelValue: 'a', options: segmentedOptions }),
+  ['role="group"', 'aria-pressed="true"', 'border-primary-500', 'text-primary-600'],
+)
+
+await check(
+  'Segmented variant=ghost softly tints the active segment (like a ghost button)',
+  () => h(UiSegmented, { variant: 'ghost', modelValue: 'a', options: segmentedOptions }),
+  ['role="group"', 'aria-pressed="true"', 'bg-primary-50', 'text-primary-600'],
+)
+
+await check(
+  'Segmented shape=square uses square corners',
+  () => h(UiSegmented, { shape: 'square', modelValue: 'a', options: segmentedOptions }),
+  ['rounded-none'],
 )
 
 await check(

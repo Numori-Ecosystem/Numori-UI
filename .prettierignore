@@ -4,3 +4,5 @@ src/icons/mdi.js
 playground/*/.nuxt
 playground/*/.output
 playground/*/dist
+playground/nuxt/app/extra-icons.js
+playground/vite/src/extra-icons.js

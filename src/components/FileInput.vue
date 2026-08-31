@@ -1,8 +1,13 @@
 <template>
-  <!-- Clickable label wrapping a hidden file input — slot content acts as the visible trigger -->
-  <label
+  <!-- Clickable wrapper around a hidden file input — slot content is the visible trigger.
+       A plain <label> would not work when the slot is a <button> (or any interactive
+       element): the browser skips label→control forwarding when the click lands on an
+       interactive descendant, so the picker never opened. Handling the click ourselves
+       makes any trigger content work. -->
+  <span
     class="inline-flex items-center gap-2 cursor-pointer transition-colors"
     :class="disabled ? 'opacity-50 pointer-events-none' : ''"
+    @click="onTriggerClick"
   >
     <slot />
     <input
@@ -13,8 +18,9 @@
       :multiple="multiple"
       :disabled="disabled"
       @change="onChange"
+      @click.stop
     />
-  </label>
+  </span>
 </template>
 
 <script setup>
@@ -100,8 +106,17 @@ function onChange(e) {
   e.target.value = ''
 }
 
+const open = () => inputRef.value?.click()
+
+// A click anywhere in the wrapper opens the picker. The hidden input's own
+// (programmatic) click is stopped from bubbling via `@click.stop` in the
+// template, so this never re-enters itself.
+const onTriggerClick = () => {
+  if (!props.disabled) open()
+}
+
 defineExpose({
-  open: () => inputRef.value?.click(),
+  open,
   el: inputRef,
 })
 </script>

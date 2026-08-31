@@ -13,12 +13,13 @@ versions are fixes.
 
 - **`UiButtonsGroup` removed; its role is now covered by `UiSegmented`.** The two
   were the same control — single-select from a small row of segments — with
-  different looks. `UiSegmented` gains a `variant` prop: `pill` (default, the
-  existing sliding indicator) and `solid` (connected buttons with a raised active
-  segment), plus a `block` full-width mode and per-option `title`. Migrate a
-  toolbar/tabs `UiButtonsGroup` by switching the tag to `UiSegmented` with
-  `variant="solid"`; icon-only toolbars use options that carry an `icon` and no
-  `label`.
+  different looks. `UiSegmented`'s `variant` prop mirrors `UiButton` — `solid`
+  (default), `outline`, and `ghost` — so the two read as one family, and the
+  sliding indicator animates as the selection changes in every variant. `shape`
+  is `pill` (default), `rounded`, or `square`, and the indicator matches the
+  track's radius. Plus a `block` full-width mode and per-option `title`. Migrate
+  a toolbar/tabs `UiButtonsGroup` by switching the tag to `UiSegmented`;
+  icon-only toolbars use options that carry an `icon` and no `label`.
 
 ### Internal
 

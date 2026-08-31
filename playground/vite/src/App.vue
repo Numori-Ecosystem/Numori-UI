@@ -118,41 +118,61 @@
           <p :class="panelLabel">UiSegmented</p>
           <div class="grid gap-4 sm:grid-cols-2">
             <div class="space-y-2">
-              <p :class="subLabel">variant=pill · shape=pill</p>
+              <p :class="subLabel">variant=solid · shape=pill (default)</p>
               <UiSegmented v-model="seg.a" :options="segOptions" aria-label="a" />
             </div>
             <div class="space-y-2">
-              <p :class="subLabel">variant=pill · shape=rounded</p>
-              <UiSegmented v-model="seg.b" shape="rounded" :options="segOptions" aria-label="b" />
+              <p :class="subLabel">variant=outline · shape=pill</p>
+              <UiSegmented v-model="seg.b" variant="outline" :options="segOptions" aria-label="b" />
             </div>
             <div class="space-y-2">
-              <p :class="subLabel">variant=solid · shape=pill</p>
-              <UiSegmented v-model="seg.c" variant="solid" :options="segOptions" aria-label="c" />
+              <p :class="subLabel">variant=ghost · shape=pill</p>
+              <UiSegmented v-model="seg.c" variant="ghost" :options="segOptions" aria-label="c" />
             </div>
             <div class="space-y-2">
               <p :class="subLabel">variant=solid · shape=rounded</p>
+              <UiSegmented v-model="seg.d" shape="rounded" :options="segOptions" aria-label="d" />
+            </div>
+            <div class="space-y-2">
+              <p :class="subLabel">variant=outline · shape=rounded</p>
               <UiSegmented
-                v-model="seg.d"
-                variant="solid"
+                v-model="seg.h"
+                variant="outline"
                 shape="rounded"
                 :options="segOptions"
-                aria-label="d"
+                aria-label="h"
               />
             </div>
             <div class="space-y-2">
-              <p :class="subLabel">size=sm</p>
-              <UiSegmented v-model="seg.e" size="sm" :options="segOptions" aria-label="e" />
+              <p :class="subLabel">variant=ghost · shape=square</p>
+              <UiSegmented
+                v-model="seg.i"
+                variant="ghost"
+                shape="square"
+                :options="segOptions"
+                aria-label="i"
+              />
             </div>
             <div class="space-y-2">
-              <p :class="subLabel">icons + a disabled option</p>
-              <UiSegmented v-model="seg.f" variant="solid" :options="viewOptions" aria-label="f" />
+              <p :class="subLabel">size=sm · variant=outline</p>
+              <UiSegmented
+                v-model="seg.e"
+                variant="outline"
+                size="sm"
+                :options="segOptions"
+                aria-label="e"
+              />
+            </div>
+            <div class="space-y-2">
+              <p :class="subLabel">variant=ghost · icons + a disabled option</p>
+              <UiSegmented v-model="seg.f" variant="ghost" :options="viewOptions" aria-label="f" />
             </div>
           </div>
           <div class="space-y-2">
-            <p :class="subLabel">block (full width)</p>
+            <p :class="subLabel">block (full width) · variant=outline</p>
             <UiSegmented
               v-model="seg.g"
-              variant="solid"
+              variant="outline"
               block
               :options="segOptions"
               aria-label="g"
@@ -332,12 +352,10 @@
                 <UiToggle
                   v-for="s in toggleSizes"
                   :key="s"
-                  :model-value="true"
+                  v-model="toggleState[c + s]"
                   :size="s"
                   :color="c"
-                  readonly
                 />
-                <UiToggle :model-value="false" :color="c" readonly />
                 <UiToggle :model-value="true" :color="c" disabled />
               </div>
             </div>
@@ -977,8 +995,10 @@ const viewOptions = [
 ]
 const fruitOptions = [
   { value: 'apple', label: 'Apple', icon: 'mdi:food-apple-outline' },
-  { value: 'banana', label: 'Banana' },
-  { value: 'cherry', label: 'Cherry', subtitle: 'In season' },
+  { value: 'cherries', label: 'Cherries', icon: 'mdi:fruit-cherries', subtitle: 'In season' },
+  { value: 'grapes', label: 'Grapes', icon: 'mdi:fruit-grapes' },
+  { value: 'watermelon', label: 'Watermelon', icon: 'mdi:fruit-watermelon' },
+  { value: 'pineapple', label: 'Pineapple', icon: 'mdi:fruit-pineapple' },
 ]
 const assigneeOptions = [
   { value: 'ada', label: 'Ada Lovelace', icon: 'mdi:account', group: 'Engineering' },
@@ -1022,7 +1042,7 @@ const fakeSave = () => {
 }
 
 // ── Segmented (one value per demo) ──
-const seg = reactive({ a: 'a', b: 'a', c: 'a', d: 'a', e: 'a', f: 'grid', g: 'a' })
+const seg = reactive({ a: 'a', b: 'a', c: 'a', d: 'a', e: 'a', f: 'grid', g: 'a', h: 'a', i: 'a' })
 
 // ── Form state ──
 const form = reactive({
@@ -1040,8 +1060,12 @@ const form = reactive({
   err: 'Invalid value',
   user: '',
 })
-const sel = reactive({ a: 'apple', b: 'apple', c: '', d: '', e: '', f: 'banana' })
+const sel = reactive({ a: 'apple', b: 'cherries', c: '', d: '', e: '', f: 'watermelon' })
 const volume = ref(40)
+
+// One interactive on/off value per colour×size toggle cell.
+const toggleState = reactive({})
+for (const c of toggleColors) for (const s of toggleSizes) toggleState[c + s] = true
 
 const fileName = ref('')
 const onFile = (file) => (fileName.value = file.name)
