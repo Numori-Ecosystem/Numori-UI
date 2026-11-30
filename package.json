@@ -1,8 +1,8 @@
 {
   "name": "numori-ui",
   "type": "module",
-  "version": "0.6.0",
-  "description": "The Numori design system — a Tailwind 4 Vue 3 component library, consumable as a Nuxt module or a Vite plugin.",
+  "version": "0.7.0",
+  "description": "The Numori design system \u2014 a Tailwind 4 Vue 3 component library, consumable as a Nuxt module or a Vite plugin.",
   "author": {
     "name": "Erik Bjerke",
     "email": "contact@erikbjerke.com",

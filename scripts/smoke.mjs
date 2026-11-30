@@ -1103,6 +1103,64 @@ await check(
   ['>JA<', 'role="img"', 'aria-label="Jane Doe"'],
 )
 
+/* ── 0.7.0: compose and mobile ──────────────────────────────────────── */
+await check(
+  'ChipsInput renders chips, marks invalid ones, and is a combobox',
+  () =>
+    h(lib.UiChipsInput, {
+      modelValue: ['ana@example.com', 'not-an-address'],
+      validate: (c) => c.includes('@'),
+      label: 'To',
+    }),
+  [
+    'role="combobox"',
+    'aria-label="To"',
+    'aria-autocomplete="list"',
+    'role="listbox"',
+    'ana@example.com',
+    'aria-label="Remove ana@example.com"',
+    'ring-error-300',
+    '<span class="sr-only">invalid</span>',
+  ],
+)
+await check(
+  'ChipsInput accepts object chips with labels',
+  () =>
+    h(lib.UiChipsInput, {
+      modelValue: [{ name: 'Ana', address: 'ana@example.com' }],
+      chipLabel: (c) => c.name,
+      chipDetail: (c) => c.address,
+      chipKey: (c) => c.address,
+    }),
+  ['>Ana<', 'title="ana@example.com"'],
+)
+await check(
+  'Drawer is a modal dialog with a handle, from the bottom by default',
+  () => h(lib.UiDrawer, { show: true, label: 'Compose' }, () => 'Body'),
+  [
+    'role="dialog"',
+    'aria-modal="true"',
+    'aria-label="Compose"',
+    'rounded-t-2xl',
+    'h-1 w-10',
+    'Body',
+  ],
+)
+await check(
+  'Drawer from the side has no handle and a width',
+  () => h(lib.UiDrawer, { show: true, side: 'right', size: 'lg' }, () => 'Panel'),
+  ['right-0', 'w-[32rem]'],
+)
+await check(
+  'Toast renders an action button and a close button',
+  () =>
+    h(lib.UiToast, {
+      toasts: [{ id: 1, message: 'Moved to Archive', action: 'Undo', dismissible: true }],
+      dismissLabel: 'Close',
+    }),
+  ['Moved to Archive', '>Undo<', 'aria-label="Close"'],
+)
+
 /* ── Export surface ─────────────────────────────────────────────────── */
 {
   const missing = [...ALL.map((n) => `Ui${n}`), 'UiIcon'].filter((n) => typeof lib[n] !== 'object')

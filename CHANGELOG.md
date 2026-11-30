@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 While the library is pre-1.0, minor versions may add components and options; patch
 versions are fixes.
 
+## [0.7.0] — 2026-11-30
+
+Compose and mobile building blocks: a chips field for recipients and tags, a
+drawer for bottom sheets and side panels, and actions on toasts so an "Undo"
+can sit where the confirmation does. Drop-in from 0.6.0. The library is now 55
+components (56 registered tags, including `UiIcon`).
+
+### Added
+
+- **`UiChipsInput`** — a field that turns typed text into chips. A comma,
+  semicolon, Enter or Tab finishes a chip, as does leaving the field; pasting
+  a list makes one chip per entry without splitting `"Smith, Ana" <ana@…>`;
+  Backspace in an empty field removes the last chip; duplicates are ignored.
+  Chips failing `validate` stay, visibly marked and announced as invalid.
+  Suggestions follow the WAI-ARIA combobox pattern (`aria-activedescendant`,
+  Up/Down, Enter/Tab to pick, Escape to close) and come from an async
+  `suggest` function whose stale results are discarded. Chips may be strings
+  or objects (`parse`, `chipLabel`, `chipDetail`, `chipKey`).
+- **`UiDrawer`** — a panel from the bottom (with a grab handle), left or right,
+  in four sizes. It is a full modal dialog: named, focus moved in and kept
+  in, closed by Escape, the backdrop or the Android back button (unless
+  `persistent`), focus returned on close, and stacked correctly with
+  `UiModal`. Respects safe-area insets.
+- **`UiToast` actions** — an entry's `action` label adds a button that emits
+  `action`; `dismissible` adds a close button that emits `dismiss`
+  (`dismiss-label` names it). Bottom-anchored stacks clear the home indicator.
+
+### Changed
+
+- `UiToast` transitions stop under `prefers-reduced-motion`.
+
 ## [0.6.0] — 2026-11-30
 
 Layout and list primitives for dense, keyboard-driven applications — built for

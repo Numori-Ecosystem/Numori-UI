@@ -18,10 +18,12 @@ import Breadcrumb from './Breadcrumb.vue'
 import Button from './Button.vue'
 import Card from './Card.vue'
 import Checkbox from './Checkbox.vue'
+import ChipsInput from './ChipsInput.vue'
 import CodeBlock from './CodeBlock.vue'
 import CopyField from './CopyField.vue'
 import DescriptionList from './DescriptionList.vue'
 import Divider from './Divider.vue'
+import Drawer from './Drawer.vue'
 import Dropdown from './Dropdown.vue'
 import DropdownItem from './DropdownItem.vue'
 import DropdownRow from './DropdownRow.vue'
@@ -74,10 +76,12 @@ export {
   Button as UiButton,
   Card as UiCard,
   Checkbox as UiCheckbox,
+  ChipsInput as UiChipsInput,
   CodeBlock as UiCodeBlock,
   CopyField as UiCopyField,
   DescriptionList as UiDescriptionList,
   Divider as UiDivider,
+  Drawer as UiDrawer,
   Dropdown as UiDropdown,
   DropdownItem as UiDropdownItem,
   DropdownRow as UiDropdownRow,
@@ -131,10 +135,12 @@ export const components = {
   Button,
   Card,
   Checkbox,
+  ChipsInput,
   CodeBlock,
   CopyField,
   DescriptionList,
   Divider,
+  Drawer,
   Dropdown,
   DropdownItem,
   DropdownRow,

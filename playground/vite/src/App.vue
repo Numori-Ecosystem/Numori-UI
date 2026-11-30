@@ -888,6 +888,89 @@
         </div>
       </section>
 
+      <!-- ══ Compose & mobile ═══════════════════════════════════════ -->
+      <section class="space-y-4">
+        <div class="border-b border-gray-200 pb-2 dark:border-gray-800">
+          <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Compose & mobile</h2>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div :class="panel">
+            <p :class="panelLabel">
+              UiChipsInput — type, use commas, paste a list, ↑↓ Enter for suggestions, Backspace
+            </p>
+            <UiChipsInput
+              v-model="chipRecipients"
+              label="Recipients"
+              placeholder="Add people"
+              :parse="parseRecipient"
+              :validate="(c) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.address)"
+              :suggest="suggestRecipients"
+              :chip-label="(c) => c.name || c.address"
+              :chip-detail="(c) => c.address"
+              :chip-key="(c) => c.address.toLowerCase()"
+            />
+            <p class="text-xs text-gray-500 dark:text-gray-400">
+              {{ chipRecipients.map((c) => c.address).join(', ') || 'No one yet' }}
+            </p>
+            <UiChipsInput v-model="chipTags" label="Tags" placeholder="Add a tag" />
+          </div>
+          <div :class="panel">
+            <p :class="panelLabel">
+              UiDrawer — bottom sheet and side panel; Escape, backdrop, focus returns
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <UiButton size="sm" @click="drawerSide = 'bottom'">Bottom sheet</UiButton>
+              <UiButton size="sm" variant="outline" color="gray" @click="drawerSide = 'right'"
+                >Right panel</UiButton
+              >
+              <UiButton size="sm" variant="outline" color="gray" @click="drawerSide = 'left'"
+                >Left panel</UiButton
+              >
+            </div>
+            <p :class="panelLabel">UiToast — with an action</p>
+            <UiButton size="sm" variant="outline" color="gray" @click="notifyUndo"
+              >Archive something</UiButton
+            >
+            <p class="text-xs text-gray-500 dark:text-gray-400">
+              {{ undoLog || 'Nothing undone yet' }}
+            </p>
+          </div>
+        </div>
+        <UiDrawer
+          :show="!!drawerSide"
+          :side="drawerSide || 'bottom'"
+          size="md"
+          labelledby="drawer-demo-title"
+          @close="drawerSide = null"
+        >
+          <div
+            class="flex items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-gray-800"
+          >
+            <h3 id="drawer-demo-title" class="font-semibold">Drawer · {{ drawerSide }}</h3>
+            <UiButton
+              variant="ghost"
+              color="gray"
+              icon-only
+              aria-label="Close"
+              @click="drawerSide = null"
+            >
+              <UiIcon name="mdi:close" class="size-5" />
+            </UiButton>
+          </div>
+          <div class="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
+            <UiInput placeholder="First field" />
+            <UiInput placeholder="Second field" />
+            <p v-for="n in 12" :key="n" class="text-sm text-gray-500">Scrollable line {{ n }}</p>
+          </div>
+        </UiDrawer>
+        <UiToast
+          :toasts="undoToasts"
+          position="bottom"
+          @action="undoToast"
+          @dismiss="dismissToast"
+        />
+      </section>
+
       <!-- ══ Overlays ══════════════════════════════════════════════ -->
       <section class="space-y-4">
         <div class="border-b border-gray-200 pb-2 dark:border-gray-800">
@@ -1351,6 +1434,49 @@ const treeNodes = [
   { id: 'receipts', label: 'Receipts', icon: 'mdi:folder-outline' },
   { id: 'locked', label: 'Shared (read only)', icon: 'mdi:folder-outline', disabled: true },
 ]
+
+// ── 0.7.0: compose and mobile ──
+const chipRecipients = ref([{ name: 'Priya Raman', address: 'priya@example.com' }])
+const chipTags = ref(['work'])
+const contacts = [
+  { name: 'Priya Raman', address: 'priya@example.com' },
+  { name: 'Tomás Ferreira', address: 'tomas@example.net' },
+  { name: 'Hannah Okafor', address: 'hannah@example.org' },
+  { name: 'Hans Becker', address: 'hans@example.com' },
+]
+const parseRecipient = (text) => {
+  const m = text.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/)
+  return m ? { name: m[1].trim(), address: m[2].trim() } : { name: '', address: text.trim() }
+}
+const suggestRecipients = (text) => {
+  const q = text.toLowerCase()
+  return contacts.filter((c) => c.name.toLowerCase().includes(q) || c.address.includes(q))
+}
+const drawerSide = ref(null)
+const undoToasts = ref([])
+const undoLog = ref('')
+let undoSeq = 0
+const notifyUndo = () => {
+  const id = ++undoSeq
+  undoToasts.value = [
+    ...undoToasts.value,
+    {
+      id,
+      message: `Moved message ${id} to Archive`,
+      icon: 'mdi:archive-outline',
+      action: 'Undo',
+      dismissible: true,
+    },
+  ]
+  setTimeout(() => (undoToasts.value = undoToasts.value.filter((t) => t.id !== id)), 6000)
+}
+const undoToast = (toast) => {
+  undoLog.value = `Undid message ${toast.id}`
+  undoToasts.value = undoToasts.value.filter((t) => t.id !== toast.id)
+}
+const dismissToast = (toast) => {
+  undoToasts.value = undoToasts.value.filter((t) => t.id !== toast.id)
+}
 
 // ── Variation matrices ──
 const buttonVariants = ['solid', 'outline', 'ghost', 'dashed', 'text', 'link']

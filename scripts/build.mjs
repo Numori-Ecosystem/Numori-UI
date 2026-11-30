@@ -84,10 +84,12 @@ export declare const UiBreadcrumb: UiComponent
 export declare const UiButton: UiComponent
 export declare const UiCard: UiComponent
 export declare const UiCheckbox: UiComponent
+export declare const UiChipsInput: UiComponent
 export declare const UiCodeBlock: UiComponent
 export declare const UiCopyField: UiComponent
 export declare const UiDescriptionList: UiComponent
 export declare const UiDivider: UiComponent
+export declare const UiDrawer: UiComponent
 export declare const UiDropdown: UiComponent
 export declare const UiDropdownItem: UiComponent
 export declare const UiDropdownRow: UiComponent

@@ -301,16 +301,16 @@ slots and worked examples. Prefixes below assume the default `Ui`.
 `UiSegmented` (single-select segmented control with an animated sliding indicator; `solid`/`outline`/`ghost`
 variants matching `UiButton`; `pill`/`round`/`square` shapes), `UiThemeToggle` (stateless light/dark button)
 
-**Forms** — `UiInput` (text, number with steppers, password with toggle, email, phone, textarea,
+**Forms** — `UiChipsInput` (recipients and tags as chips, with combobox suggestions), `UiInput` (text, number with steppers, password with toggle, email, phone, textarea,
 built-in validation), `UiSelect` (searchable, groupable, teleported panel), `UiCheckbox`, `UiRadio`,
 `UiToggle`, `UiSlider`, `UiFileInput`, `UiFormField`, `UiNumpad`, `UiStepper`
 
-**Overlays** — `UiModal` (teleported, fullscreen-on-mobile, safe-area aware; a real `role="dialog"` that
+**Overlays** — `UiDrawer` (bottom sheet or side panel, a full modal dialog), `UiModal` (teleported, fullscreen-on-mobile, safe-area aware; a real `role="dialog"` that
 traps focus, closes on Escape and returns focus to its opener), `UiPrompt`,
 `UiDropdown`, `UiDropdownItem`, `UiDropdownRow`, `UiDropdownSubmenu`, `UiPopup`, `UiTooltip`
 
 **Feedback** — `UiAlert`, `UiBadge`, `UiProgressBar`, `UiSpinner` (loading glyph),
-`UiToast` (transient message stack), `UiBanner` (full-width status strip)
+`UiToast` (transient message stack, with optional action and close buttons), `UiBanner` (full-width status strip)
 
 **Layout & display** — `UiCard` (the surface primitive, with interactive and highlighted states),
 `UiSectionHeading` (eyebrow / heading / standfirst), `UiBreadcrumb`, `UiIconTile` (tinted icon tile),

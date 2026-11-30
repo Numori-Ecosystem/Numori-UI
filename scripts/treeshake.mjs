@@ -57,6 +57,8 @@ const MARKERS = {
   SplitPane: 'resize-end', // emitted event name (string literal)
   VirtualList: 'end-reached', // emitted event name (string literal)
   Tree: 'application/x-numori-tree-node', // drag MIME type (string literal)
+  ChipsInput: 'aria-autocomplete', // attribute name (string literal)
+  Drawer: 'rounded-t-2xl', // class literal
   icons: 'M12 4a4 4 0 0 1 4 4', // bundled mdi:account path data
 }
 
@@ -114,6 +116,24 @@ const CASES = [
     absent: ['Button', 'Input', 'Modal', 'Popup', 'Select', 'SplitPane', 'VirtualList'],
   },
   {
+    name: 'named import: UiChipsInput + UiDrawer',
+    // Chips draw a remove icon, so the icon set is expected here.
+    code: `import { UiChipsInput, UiDrawer } from 'numori-ui'\nglobalThis.x = [UiChipsInput, UiDrawer]`,
+    maxBytes: 30_000,
+    present: ['ChipsInput', 'Drawer', 'icons'],
+    absent: [
+      'Button',
+      'Input',
+      'Modal',
+      'Numpad',
+      'Popup',
+      'Prompt',
+      'Select',
+      'Tree',
+      'SplitPane',
+    ],
+  },
+  {
     name: 'source import: Kbd.vue',
     code: `import UiKbd from 'numori-ui/src/components/Kbd.vue'\nglobalThis.x = UiKbd`,
     maxBytes: 2_000,
@@ -134,9 +154,9 @@ const CASES = [
     // from growing unnoticed. Raised from 120 kB in 0.5.0, which added eleven
     // dashboard components (about 13 kB together), and to 170 kB in 0.6.0,
     // which added the layout and list primitives and the modal focus trap
-    // (about 6 kB).
+    // (about 6 kB), and to 185 kB in 0.7.0 (chips input, drawer, toast actions).
     code: `import NumoriUI from 'numori-ui'\nglobalThis.x = NumoriUI`,
-    maxBytes: 170_000,
+    maxBytes: 185_000,
     present: ['Button', 'Input', 'Modal', 'Numpad', 'Popup', 'Prompt', 'Select', 'Tooltip'],
   },
 ]
