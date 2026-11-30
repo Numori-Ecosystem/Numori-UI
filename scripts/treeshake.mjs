@@ -54,6 +54,9 @@ const MARKERS = {
   Prompt: 'confirmOnEnter', // prop name
   Select: 'No results', // empty-state text
   Tooltip: 'group-hover:visible', // class literal
+  SplitPane: 'resize-end', // emitted event name (string literal)
+  VirtualList: 'end-reached', // emitted event name (string literal)
+  Tree: 'application/x-numori-tree-node', // drag MIME type (string literal)
   icons: 'M12 4a4 4 0 0 1 4 4', // bundled mdi:account path data
 }
 
@@ -94,6 +97,23 @@ const CASES = [
     absent: ['Button', 'Input', 'Modal', 'Numpad', 'Popup', 'Prompt', 'Select', 'Tooltip'],
   },
   {
+    name: 'named import: UiSplitPane + UiVirtualList',
+    // The mail layout primitives: neither renders an icon, so the icon set
+    // and every form or overlay component must stay out.
+    code: `import { UiSplitPane, UiVirtualList } from 'numori-ui'\nglobalThis.x = [UiSplitPane, UiVirtualList]`,
+    maxBytes: 10_000,
+    present: ['SplitPane', 'VirtualList'],
+    absent: ['Button', 'Input', 'Modal', 'Numpad', 'Popup', 'Prompt', 'Select', 'Tree', 'icons'],
+  },
+  {
+    name: 'named import: UiTree',
+    // Renders a chevron, so the icon set is expected.
+    code: `import { UiTree } from 'numori-ui'\nglobalThis.x = UiTree`,
+    maxBytes: 25_000,
+    present: ['Tree', 'icons'],
+    absent: ['Button', 'Input', 'Modal', 'Popup', 'Select', 'SplitPane', 'VirtualList'],
+  },
+  {
     name: 'source import: Kbd.vue',
     code: `import UiKbd from 'numori-ui/src/components/Kbd.vue'\nglobalThis.x = UiKbd`,
     maxBytes: 2_000,
@@ -112,9 +132,11 @@ const CASES = [
     // Not a failure: a plugin that registers every component must reference
     // every component. The case is here to document the cost and to keep it
     // from growing unnoticed. Raised from 120 kB in 0.5.0, which added eleven
-    // dashboard components (about 13 kB together).
+    // dashboard components (about 13 kB together), and to 170 kB in 0.6.0,
+    // which added the layout and list primitives and the modal focus trap
+    // (about 6 kB).
     code: `import NumoriUI from 'numori-ui'\nglobalThis.x = NumoriUI`,
-    maxBytes: 150_000,
+    maxBytes: 170_000,
     present: ['Button', 'Input', 'Modal', 'Numpad', 'Popup', 'Prompt', 'Select', 'Tooltip'],
   },
 ]

@@ -114,8 +114,10 @@ export declare const UiSelect: UiComponent
 export declare const UiSidebar: UiComponent
 export declare const UiSidebarGroup: UiComponent
 export declare const UiSidebarItem: UiComponent
+export declare const UiSkeleton: UiComponent
 export declare const UiSlider: UiComponent
 export declare const UiSpinner: UiComponent
+export declare const UiSplitPane: UiComponent
 export declare const UiStatCard: UiComponent
 export declare const UiStepper: UiComponent
 export declare const UiTable: UiComponent
@@ -124,6 +126,8 @@ export declare const UiThemeToggle: UiComponent
 export declare const UiToast: UiComponent
 export declare const UiToggle: UiComponent
 export declare const UiTooltip: UiComponent
+export declare const UiTree: UiComponent
+export declare const UiVirtualList: UiComponent
 export declare const UiIcon: UiComponent
 
 export declare const components: Record<string, UiComponent>

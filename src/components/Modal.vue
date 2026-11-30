@@ -27,7 +27,13 @@
         >
           <div
             v-if="show"
-            class="modal-panel bg-white dark:bg-gray-925 overflow-hidden flex flex-col"
+            ref="panelRef"
+            role="dialog"
+            aria-modal="true"
+            :aria-label="labelledby ? undefined : label || undefined"
+            :aria-labelledby="labelledby || undefined"
+            tabindex="-1"
+            class="modal-panel bg-white dark:bg-gray-925 overflow-hidden flex flex-col focus:outline-none"
             :class="[panelClass, maxWidthClass, roundedClass, mobileLayoutClass]"
             @click.stop
           >
@@ -46,6 +52,13 @@
  * Renders a centered overlay panel teleported to `<body>`. Supports ten max-width presets
  * (xs through 5xl and full-screen), persistent mode to prevent backdrop-click dismissal,
  * and customizable z-index and padding. The panel uses a scale+fade transition on enter/leave.
+ *
+ * The panel is a real dialog: `role="dialog"` and `aria-modal="true"`, named by
+ * `label` or `labelledby`. While open, focus moves into the panel (unless
+ * something inside already has it), Tab and Shift+Tab wrap within it, Escape
+ * closes it (unless `persistent` or `close-on-escape` is false), and focus
+ * returns to whatever opened it. Stacked modals behave: only the top one
+ * responds to Tab and Escape.
  *
  * @example Basic modal
  * <UiModal :show="isOpen" @close="isOpen = false">
@@ -68,12 +81,19 @@
  *   <div class="p-6">Centered on all screens</div>
  * </UiModal>
  *
- * @emits {void} close — Emitted when the modal should close (backdrop click or programmatic)
+ * @example Named by its heading
+ * <UiModal :show="isOpen" labelledby="settings-title" @close="isOpen = false">
+ *   <h2 id="settings-title">Settings</h2>
+ * </UiModal>
+ *
+ * @emits {void} close — Emitted when the modal should close (backdrop click, Escape,
+ *   the Android back button, or programmatic)
  *
  * @slot default — Modal content
  */
-import { computed, watch, onBeforeUnmount } from 'vue'
+import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { useBackButton } from '../composables/useBackButton.js'
+import { useFocusTrap } from '../internal/focusTrap.js'
 const props = defineProps({
   /**
    * Controls modal visibility. Use with v-model or :show + @close.
@@ -125,9 +145,37 @@ const props = defineProps({
    * @default 'md:p-4'
    */
   padding: { type: String, default: 'md:p-4' },
+  /**
+   * Accessible name for the dialog. Prefer `labelledby` when the content has a
+   * visible heading.
+   * @type {string}
+   * @default ''
+   */
+  label: { type: String, default: '' },
+  /**
+   * Id of the element that names the dialog, usually its heading.
+   * @type {string}
+   * @default ''
+   */
+  labelledby: { type: String, default: '' },
+  /**
+   * Whether Escape closes the modal. Ignored (treated as false) when
+   * `persistent` is set.
+   * @type {boolean}
+   * @default true
+   */
+  closeOnEscape: { type: Boolean, default: true },
 })
 
 const emit = defineEmits(['close'])
+
+// ── Focus: move in, keep in, put back ──
+const panelRef = ref(null)
+useFocusTrap(() => panelRef.value, {
+  active: () => props.show,
+  escape: () => props.closeOnEscape && !props.persistent,
+  onEscape: () => emit('close'),
+})
 
 // ── Back-button interception (Capacitor) ──
 const { register: registerBack, unregister: unregisterBack } = useBackButton()

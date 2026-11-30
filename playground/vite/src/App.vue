@@ -759,6 +759,135 @@
         </div>
       </section>
 
+      <!-- ══ Layout & lists ════════════════════════════════════════ -->
+      <section class="space-y-4">
+        <div class="border-b border-gray-200 pb-2 dark:border-gray-800">
+          <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Layout & lists</h2>
+        </div>
+        <div :class="panel">
+          <p :class="panelLabel">
+            UiSplitPane — drag, or focus the splitter and use ← → (Shift ×5), Home, End, Enter;
+            double-click resets
+          </p>
+          <div class="h-64 overflow-hidden rounded-lg border border-gray-200 dark:border-gray-800">
+            <UiSplitPane
+              v-model="splitSize"
+              :min="160"
+              :max="520"
+              :end-min="200"
+              label="Resize demo panes"
+            >
+              <template #start="{ size }">
+                <div class="h-full bg-gray-50 p-3 text-sm dark:bg-gray-900">
+                  Start pane · {{ size }}px
+                </div>
+              </template>
+              <template #end>
+                <UiSplitPane
+                  direction="vertical"
+                  :default-size="120"
+                  :min="60"
+                  :max="200"
+                  :end-min="60"
+                  label="Resize nested panes"
+                >
+                  <template #start>
+                    <div class="h-full p-3 text-sm">Nested top</div>
+                  </template>
+                  <template #end>
+                    <div class="h-full p-3 text-sm">Nested bottom</div>
+                  </template>
+                </UiSplitPane>
+              </template>
+            </UiSplitPane>
+          </div>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div :class="panel">
+            <p :class="panelLabel">
+              UiVirtualList — 10,000 rows, {{ virtualRange.start }}–{{ virtualRange.end }} rendered
+            </p>
+            <UiVirtualList
+              ref="virtualRef"
+              :items="virtualItems"
+              :item-height="44"
+              label="Ten thousand rows"
+              class="h-64 rounded-lg border border-gray-200 dark:border-gray-800"
+              @range="virtualRange = $event"
+            >
+              <template #default="{ item }">
+                <div
+                  class="flex h-full items-center gap-3 border-b border-gray-100 px-3 text-sm dark:border-gray-800"
+                >
+                  <UiAvatar size="xs" :initials="item.initials" :alt="item.label" color="gray" />
+                  <span class="truncate">{{ item.label }}</span>
+                </div>
+              </template>
+            </UiVirtualList>
+            <div class="flex gap-2">
+              <UiButton
+                size="sm"
+                variant="outline"
+                color="gray"
+                @click="virtualRef?.scrollToIndex(0, 'start')"
+                >Top</UiButton
+              >
+              <UiButton
+                size="sm"
+                variant="outline"
+                color="gray"
+                @click="virtualRef?.scrollToIndex(4999, 'center')"
+                >Row 5,000</UiButton
+              >
+              <UiButton
+                size="sm"
+                variant="outline"
+                color="gray"
+                @click="virtualRef?.scrollToIndex(9999, 'end')"
+                >Bottom</UiButton
+              >
+            </div>
+          </div>
+          <div :class="panel">
+            <p :class="panelLabel">
+              UiTree — arrows, Home/End, type-ahead, *; drag rows onto folders
+            </p>
+            <UiTree
+              v-model="treeSelected"
+              v-model:expanded="treeExpanded"
+              :nodes="treeNodes"
+              label="Demo folders"
+              draggable
+              :droppable="(node) => !node.id.startsWith('inbox')"
+              @drop="
+                treeLog = `Dropped ${$event.sourceId ?? 'external data'} on ${$event.node.label}`
+              "
+            />
+            <p class="text-xs text-gray-500 dark:text-gray-400">
+              Selected: {{ treeSelected }} · {{ treeLog || 'Nothing dropped yet' }}
+            </p>
+          </div>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div :class="panel">
+            <p :class="panelLabel">UiSkeleton — text, rect, circle</p>
+            <div v-for="n in 2" :key="n" class="flex items-center gap-3">
+              <UiSkeleton variant="circle" class="size-9" />
+              <UiSkeleton :lines="2" class="flex-1" />
+            </div>
+            <UiSkeleton variant="rect" class="h-20" label="Loading preview" />
+          </div>
+          <div :class="panel">
+            <p :class="panelLabel">UiAvatar — initials, broken image fallback</p>
+            <div class="flex flex-wrap items-center gap-3">
+              <UiAvatar v-for="s in avatarSizes" :key="s" :size="s" initials="JD" alt="Jane Doe" />
+              <UiAvatar initials="ab" alt="Ana Belén" color="gray" />
+              <UiAvatar src="/does-not-exist.png" initials="NB" alt="Broken image" />
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- ══ Overlays ══════════════════════════════════════════════ -->
       <section class="space-y-4">
         <div class="border-b border-gray-200 pb-2 dark:border-gray-800">
@@ -1190,6 +1319,38 @@ const panel =
   'space-y-4 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900/40'
 const panelLabel = 'font-mono text-xs font-medium text-gray-400 dark:text-gray-500'
 const subLabel = 'text-[11px] font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500'
+
+// ── 0.6.0: layout and list primitives ──
+const splitSize = ref(260)
+const virtualRef = ref(null)
+const virtualRange = ref({ start: 0, end: 0 })
+const virtualItems = Array.from({ length: 10_000 }, (_, i) => ({
+  id: i,
+  label: `Row ${(i + 1).toLocaleString('en-GB')}`,
+  initials: String.fromCharCode(65 + (i % 26)) + String.fromCharCode(65 + ((i * 7) % 26)),
+}))
+const treeSelected = ref('inbox')
+const treeExpanded = ref(['work'])
+const treeLog = ref('')
+const treeNodes = [
+  { id: 'inbox', label: 'Inbox', icon: 'mdi:inbox-outline', badge: 12 },
+  {
+    id: 'work',
+    label: 'Work',
+    icon: 'mdi:folder-outline',
+    children: [
+      { id: 'work/clients', label: 'Clients', icon: 'mdi:folder-outline', badge: 2 },
+      {
+        id: 'work/archive',
+        label: 'Archive',
+        icon: 'mdi:folder-outline',
+        children: [{ id: 'work/archive/2025', label: '2025', icon: 'mdi:folder-outline' }],
+      },
+    ],
+  },
+  { id: 'receipts', label: 'Receipts', icon: 'mdi:folder-outline' },
+  { id: 'locked', label: 'Shared (read only)', icon: 'mdi:folder-outline', disabled: true },
+]
 
 // ── Variation matrices ──
 const buttonVariants = ['solid', 'outline', 'ghost', 'dashed', 'text', 'link']

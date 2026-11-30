@@ -78,7 +78,7 @@
               type="text"
               placeholder="Search..."
               class="w-full px-2.5 py-1.5 text-sm border border-gray-200 dark:border-gray-700 rounded-md bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-300 outline-none focus:ring-1 focus:ring-primary-500 placeholder-gray-400"
-              @keydown.escape="close"
+              @keydown.escape.prevent="close"
               @keydown.enter.prevent="selectFirst"
             />
           </div>

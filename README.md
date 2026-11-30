@@ -305,7 +305,8 @@ variants matching `UiButton`; `pill`/`round`/`square` shapes), `UiThemeToggle` (
 built-in validation), `UiSelect` (searchable, groupable, teleported panel), `UiCheckbox`, `UiRadio`,
 `UiToggle`, `UiSlider`, `UiFileInput`, `UiFormField`, `UiNumpad`, `UiStepper`
 
-**Overlays** — `UiModal` (teleported, fullscreen-on-mobile, safe-area aware), `UiPrompt`,
+**Overlays** — `UiModal` (teleported, fullscreen-on-mobile, safe-area aware; a real `role="dialog"` that
+traps focus, closes on Escape and returns focus to its opener), `UiPrompt`,
 `UiDropdown`, `UiDropdownItem`, `UiDropdownRow`, `UiDropdownSubmenu`, `UiPopup`, `UiTooltip`
 
 **Feedback** — `UiAlert`, `UiBadge`, `UiProgressBar`, `UiSpinner` (loading glyph),
@@ -322,6 +323,13 @@ button), `UiPageHeader` (title, badges, description, actions), `UiTabs` (WAI-ARI
 navigation), `UiStatCard`, `UiEmptyState`, `UiDescriptionList`, `UiPagination`, `UiCopyField`
 (copyable value with masking for secrets). `UiTable` also covers dashboards: sortable columns, empty
 and loading states, clickable rows.
+
+**Layout & lists** — `UiSplitPane` (resizable two-pane split, WAI-ARIA window splitter, keyboard
+operable, nestable, `v-model` size), `UiVirtualList` (fixed-row-height windowed list for tens of
+thousands of rows, with `aria-setsize`/`aria-posinset` and `scrollToIndex`), `UiTree` (WAI-ARIA tree
+with roving focus, type-ahead, controlled or uncontrolled expansion, and opt-in drag and drop),
+`UiSkeleton` (loading placeholders that respect reduced motion). `UiAvatar` also shows initials and
+falls back when an image fails to load.
 
 External classes always win. `UiButton` merges them with
 [tailwind-merge](https://github.com/dcastil/tailwind-merge), so `class="bg-gray-100"` genuinely

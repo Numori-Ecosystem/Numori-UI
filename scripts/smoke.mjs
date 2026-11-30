@@ -956,6 +956,153 @@ await checkRegistration('plugin honours include', { include: ['Modal'] }, 'UiBut
   }
 }
 
+/* ── 0.6.0: layout and list primitives ──────────────────────────────── */
+await check(
+  'Modal is a named, modal dialog',
+  () => h(lib.UiModal, { show: true, labelledby: 'dlg-title' }, () => h('h2', { id: 'dlg-title' })),
+  ['role="dialog"', 'aria-modal="true"', 'aria-labelledby="dlg-title"', 'tabindex="-1"'],
+)
+await check(
+  'Modal falls back to aria-label',
+  () => h(lib.UiModal, { show: true, label: 'Settings' }, () => 'x'),
+  ['aria-label="Settings"'],
+)
+await check(
+  'Prompt names its dialog by its heading',
+  () => h(lib.UiPrompt, { show: true, title: 'Delete?' }),
+  ['role="dialog"', 'aria-labelledby="', '-title"', 'Delete?'],
+)
+await check(
+  'SplitPane renders a keyboard-operable window splitter',
+  () =>
+    h(
+      lib.UiSplitPane,
+      { modelValue: 300, min: 200, max: 500, label: 'Resize list' },
+      { start: () => 'Left', end: () => 'Right' },
+    ),
+  [
+    'role="separator"',
+    'tabindex="0"',
+    'aria-label="Resize list"',
+    'aria-orientation="vertical"',
+    'aria-valuenow="300"',
+    'aria-valuemin="200"',
+    'aria-valuemax="500"',
+    'width:300px',
+    'Left',
+    'Right',
+  ],
+)
+await check(
+  'SplitPane clamps an out-of-range size',
+  () => h(lib.UiSplitPane, { modelValue: 50, min: 200 }),
+  ['width:200px'],
+)
+await check(
+  'SplitPane vertical splits top and bottom',
+  () => h(lib.UiSplitPane, { direction: 'vertical', defaultSize: 240 }),
+  ['aria-orientation="horizontal"', 'height:240px', 'flex-col'],
+)
+{
+  const items = Array.from({ length: 1000 }, (_, i) => ({ id: i, label: `Item ${i}` }))
+  const label = 'VirtualList renders only a window of rows, with position info'
+  try {
+    const app = createSSRApp({
+      render: () =>
+        h(
+          lib.UiVirtualList,
+          { items, itemHeight: 40, initialHeight: 400, overscan: 2, label: 'Messages' },
+          { default: ({ item }) => h('span', item.label) },
+        ),
+    })
+    app.use(NumoriUI)
+    const html = await renderToString(app)
+    const rendered = (html.match(/role="listitem"/g) ?? []).length
+    const problems = []
+    if (!html.includes('height:40000px')) problems.push('spacer is not the full list height')
+    if (!html.includes('aria-setsize="1000"')) problems.push('rows lack aria-setsize')
+    if (!html.includes('aria-posinset="1"')) problems.push('rows lack aria-posinset')
+    if (!html.includes('aria-label="Messages"')) problems.push('list is unnamed')
+    if (html.includes('Item 500')) problems.push('row 500 rendered while off-screen')
+    if (rendered === 0 || rendered > 20) problems.push(`${rendered} rows rendered, expected ≤ 20`)
+    if (problems.length) {
+      failed++
+      results.push(`✗ ${label}\n    ${problems.join('\n    ')}`)
+    } else {
+      results.push(`✓ ${label} (${rendered} of 1000)`)
+    }
+  } catch (error) {
+    failed++
+    results.push(`✗ ${label}\n    threw: ${error.message}`)
+  }
+}
+await check(
+  'VirtualList shows its empty slot with no items',
+  () => h(lib.UiVirtualList, { items: [] }, { empty: () => 'Nothing here' }),
+  ['Nothing here'],
+)
+{
+  const nodes = [
+    { id: 'inbox', label: 'Inbox', icon: 'mdi:inbox', badge: 3 },
+    {
+      id: 'work',
+      label: 'Work',
+      children: [
+        { id: 'work/a', label: 'Alpha' },
+        { id: 'work/b', label: 'Beta', disabled: true },
+      ],
+    },
+    { id: 'hidden-parent', label: 'Closed', children: [{ id: 'secret', label: 'Hidden child' }] },
+  ]
+  await check(
+    'Tree renders an ARIA tree with levels, positions and expansion',
+    () =>
+      h(lib.UiTree, { nodes, modelValue: 'inbox', defaultExpanded: ['work'], label: 'Folders' }),
+    [
+      'role="tree"',
+      'aria-label="Folders"',
+      'role="treeitem"',
+      'aria-level="2"',
+      'aria-setsize="3"',
+      'aria-posinset="2"',
+      'aria-expanded="true"',
+      'aria-expanded="false"',
+      'aria-selected="true"',
+      'aria-disabled="true"',
+      'Alpha',
+      '>3<',
+    ],
+  )
+  const app = createSSRApp({ render: () => h(lib.UiTree, { nodes }) })
+  app.use(NumoriUI)
+  const html = await renderToString(app)
+  const tabStops = (html.match(/tabindex="0"/g) ?? []).length
+  if (html.includes('Hidden child')) {
+    failed++
+    results.push('✗ Tree hides collapsed children\n    a collapsed child was rendered')
+  } else if (tabStops !== 1) {
+    failed++
+    results.push(`✗ Tree has exactly one tab stop\n    found ${tabStops}`)
+  } else {
+    results.push('✓ Tree hides collapsed children and has exactly one tab stop')
+  }
+}
+await check(
+  'Skeleton text renders its lines, decorative by default',
+  () => h(lib.UiSkeleton, { lines: 3 }),
+  ['aria-hidden="true"', 'animate-pulse', 'motion-reduce:animate-none', 'w-3/5'],
+)
+await check(
+  'Skeleton with a label is a status message',
+  () => h(lib.UiSkeleton, { variant: 'circle', label: 'Loading' }),
+  ['role="status"', 'rounded-full', 'Loading'],
+)
+await check(
+  'Avatar shows initials when there is no image',
+  () => h(lib.UiAvatar, { initials: 'jane doe', alt: 'Jane Doe' }),
+  ['>JA<', 'role="img"', 'aria-label="Jane Doe"'],
+)
+
 /* ── Export surface ─────────────────────────────────────────────────── */
 {
   const missing = [...ALL.map((n) => `Ui${n}`), 'UiIcon'].filter((n) => typeof lib[n] !== 'object')

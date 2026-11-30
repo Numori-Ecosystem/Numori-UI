@@ -4,6 +4,7 @@
     max-width="sm"
     :fullscreen-mobile="fullscreenMobile"
     :panel-class="panelClass"
+    :labelledby="titleId"
     @close="handleClose"
   >
     <div
@@ -15,11 +16,20 @@
       <div class="flex items-center justify-between p-4 pb-0 mb-3 shrink-0">
         <div class="flex items-center gap-2">
           <UiIcon v-if="icon" :name="icon" class="w-5 h-5" :class="iconColorClass" />
-          <h2 class="text-sm font-semibold text-gray-900 dark:text-gray-200 leading-none">
+          <h2
+            :id="titleId"
+            class="text-sm font-semibold text-gray-900 dark:text-gray-200 leading-none"
+          >
             {{ title }}
           </h2>
         </div>
-        <UiButton variant="ghost" color="gray" icon-only @click="handleClose">
+        <UiButton
+          variant="ghost"
+          color="gray"
+          icon-only
+          :aria-label="cancelLabel"
+          @click="handleClose"
+        >
           <UiIcon name="mdi:close" class="block w-5 h-5" />
         </UiButton>
       </div>
@@ -87,7 +97,7 @@
  *   <UiInput v-model="name" @keydown.enter="save" />
  * </UiPrompt>
  */
-import { ref, computed, watch, nextTick, useSlots } from 'vue'
+import { ref, computed, watch, nextTick, useSlots, useId } from 'vue'
 import UiButton from './Button.vue'
 import UiModal from './Modal.vue'
 import UiIcon from '../icons/Icon.vue'
@@ -119,6 +129,7 @@ const props = defineProps({
 const emit = defineEmits(['close', 'confirm'])
 
 const confirmRef = ref(null)
+const titleId = `${useId()}-title`
 const hasCustomActions = computed(() => !!useSlots().actions)
 
 const iconColorClass = computed(() => {

@@ -7,6 +7,60 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 While the library is pre-1.0, minor versions may add components and options; patch
 versions are fixes.
 
+## [0.6.0] — 2026-11-30
+
+Layout and list primitives for dense, keyboard-driven applications — built for
+Numori Mail's three-pane layout, and general enough for anything with a sidebar,
+a long list and a detail view. `UiModal` becomes an accessible dialog. Nothing is
+removed and no prop changes meaning, so this is a drop-in upgrade from 0.5.0; see
+**Changed** for the two behaviours that are new. The library is now 53 components
+(54 registered tags, including `UiIcon`).
+
+### Added
+
+- **`UiSplitPane`** — two panes and a draggable splitter, following the WAI-ARIA
+  window splitter pattern: a focusable `role="separator"` with
+  `aria-valuenow`/`min`/`max` and `aria-controls`. Arrow keys resize (Shift for
+  five steps), Home and End go to the limits, Enter collapses to `min` and back,
+  double-click resets to `default-size`. Horizontal or vertical, nestable, and
+  `v-model` for the size, with `resize-end` firing once per gesture for
+  persisting. `end-min` stops the other pane being squeezed away.
+- **`UiVirtualList`** — renders only the rows near the viewport (fixed
+  `item-height`), so 10,000 rows put about thirty in the DOM. Each rendered row
+  carries `aria-setsize` and `aria-posinset`; container and row roles are
+  configurable for listbox use. Emits `range` for prefetching and `end-reached`
+  for paging, and exposes `scrollToIndex(index, align)`.
+- **`UiTree`** — the WAI-ARIA tree view: one tab stop with a roving tabindex;
+  Up/Down, Left/Right (collapse, or move to the parent / expand, or move to the
+  first child), Home/End, Enter/Space, `*` to expand siblings, and type-ahead.
+  `v-model` selection, `v-model:expanded` or `default-expanded`, badges, icons,
+  disabled nodes and an `#item` slot. Opt-in drag and drop: `draggable` rows, and
+  `droppable` (or a predicate) rows that accept drops from the tree or from
+  elsewhere, opening a collapsed branch on hover. Emits `drop` and `contextmenu`.
+- **`UiSkeleton`** — `text` (multi-line), `rect` and `circle` placeholders. The
+  pulse stops under `prefers-reduced-motion`; decorative by default, or a polite
+  status message when given a `label`.
+- **`UiAvatar`** gains `initials`, shown when there is no image.
+- **`UiModal`** gains `label`, `labelledby` and `close-on-escape`.
+- Icons `inbox` and `folder-outline` added to the bundled set, so `UiTree`'s
+  documented folder example renders without a host icon component.
+
+### Changed
+
+- **`UiModal` is now an accessible dialog.** The panel has `role="dialog"` and
+  `aria-modal="true"`. Opening it moves focus inside (unless something inside
+  already has it), Tab and Shift+Tab wrap within it, **Escape closes it** (unless
+  `persistent` or `:close-on-escape="false"`), and focus returns to the element
+  that opened it. With stacked modals only the top one responds. Controls inside
+  that handle Escape themselves — an open `UiDropdown`, `UiSelect`'s search
+  field — now claim the key, so one Escape closes one thing.
+- **`UiPrompt`** names its dialog by its title, gives its close button an
+  accessible name, and now actually closes on Escape, as its documentation
+  always said it did.
+- **`UiAvatar`** without an image is exposed as `role="img"` named by `alt`, and
+  falls back to initials or the icon when its image fails to load — including a
+  failure that happened before hydration.
+
 ## [0.5.0] — 2026-11-30
 
 Application and dashboard building blocks. Eleven new components cover the frame

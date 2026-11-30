@@ -155,7 +155,10 @@ const close = () => {
 onClickOutside(containerRef, close)
 
 useEventListener(globalThis.document, 'keydown', (e) => {
-  if (e.key === 'Escape') close()
+  if (e.key !== 'Escape' || !isOpen.value) return
+  // Claim the key so an enclosing UiModal does not close too.
+  e.preventDefault()
+  close()
 })
 
 defineExpose({ isOpen, toggle, close })

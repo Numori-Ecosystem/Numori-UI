@@ -59,8 +59,10 @@ export const COMPONENT_NAMES = [
   'Sidebar',
   'SidebarGroup',
   'SidebarItem',
+  'Skeleton',
   'Slider',
   'Spinner',
+  'SplitPane',
   'StatCard',
   'Stepper',
   'Table',
@@ -69,6 +71,8 @@ export const COMPONENT_NAMES = [
   'Toast',
   'Toggle',
   'Tooltip',
+  'Tree',
+  'VirtualList',
 ]
 
 /**

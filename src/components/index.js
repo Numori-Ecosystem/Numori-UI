@@ -48,8 +48,10 @@ import Select from './Select.vue'
 import Sidebar from './Sidebar.vue'
 import SidebarGroup from './SidebarGroup.vue'
 import SidebarItem from './SidebarItem.vue'
+import Skeleton from './Skeleton.vue'
 import Slider from './Slider.vue'
 import Spinner from './Spinner.vue'
+import SplitPane from './SplitPane.vue'
 import StatCard from './StatCard.vue'
 import Stepper from './Stepper.vue'
 import Table from './Table.vue'
@@ -58,6 +60,8 @@ import ThemeToggle from './ThemeToggle.vue'
 import Toast from './Toast.vue'
 import Toggle from './Toggle.vue'
 import Tooltip from './Tooltip.vue'
+import Tree from './Tree.vue'
+import VirtualList from './VirtualList.vue'
 import Icon from '../icons/Icon.vue'
 
 export {
@@ -100,8 +104,10 @@ export {
   Sidebar as UiSidebar,
   SidebarGroup as UiSidebarGroup,
   SidebarItem as UiSidebarItem,
+  Skeleton as UiSkeleton,
   Slider as UiSlider,
   Spinner as UiSpinner,
+  SplitPane as UiSplitPane,
   StatCard as UiStatCard,
   Stepper as UiStepper,
   Table as UiTable,
@@ -110,6 +116,8 @@ export {
   Toast as UiToast,
   Toggle as UiToggle,
   Tooltip as UiTooltip,
+  Tree as UiTree,
+  VirtualList as UiVirtualList,
   Icon as UiIcon,
 }
 
@@ -153,8 +161,10 @@ export const components = {
   Sidebar,
   SidebarGroup,
   SidebarItem,
+  Skeleton,
   Slider,
   Spinner,
+  SplitPane,
   StatCard,
   Stepper,
   Table,
@@ -163,5 +173,6 @@ export const components = {
   Toast,
   Toggle,
   Tooltip,
-  Icon,
+  Tree,
+  VirtualList,
 }
