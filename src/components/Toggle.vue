@@ -1,8 +1,10 @@
 <template>
   <!-- Accessible toggle switch rendered as a button with role="switch" -->
   <button
+    :id="field?.controlId.value"
     type="button"
     :disabled="disabled"
+    :aria-describedby="field?.describedBy.value"
     class="relative inline-flex items-center shrink-0 rounded-full transition-colors"
     :class="[
       sizeClasses.track,
@@ -40,6 +42,7 @@
  * @emits {boolean} update:modelValue — Emitted when the toggle is switched (v-model)
  */
 import { computed } from 'vue'
+import { useFormField } from '../internal/formField.js'
 const props = defineProps({
   /**
    * Current on/off state (v-model).
@@ -81,6 +84,8 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:modelValue'])
+
+const field = useFormField()
 
 // Active color uses different shade intensities per size for visual consistency
 const activeColor = computed(() => {

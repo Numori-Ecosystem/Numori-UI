@@ -76,6 +76,7 @@ const componentDts = `import type { Component, Plugin } from 'vue'
 type UiComponent = Component
 
 export declare const UiAlert: UiComponent
+export declare const UiAppShell: UiComponent
 export declare const UiAvatar: UiComponent
 export declare const UiBadge: UiComponent
 export declare const UiBanner: UiComponent
@@ -84,11 +85,14 @@ export declare const UiButton: UiComponent
 export declare const UiCard: UiComponent
 export declare const UiCheckbox: UiComponent
 export declare const UiCodeBlock: UiComponent
+export declare const UiCopyField: UiComponent
+export declare const UiDescriptionList: UiComponent
 export declare const UiDivider: UiComponent
 export declare const UiDropdown: UiComponent
 export declare const UiDropdownItem: UiComponent
 export declare const UiDropdownRow: UiComponent
 export declare const UiDropdownSubmenu: UiComponent
+export declare const UiEmptyState: UiComponent
 export declare const UiFileInput: UiComponent
 export declare const UiFormField: UiComponent
 export declare const UiIconTile: UiComponent
@@ -98,6 +102,8 @@ export declare const UiListMenu: UiComponent
 export declare const UiListMenuItem: UiComponent
 export declare const UiModal: UiComponent
 export declare const UiNumpad: UiComponent
+export declare const UiPageHeader: UiComponent
+export declare const UiPagination: UiComponent
 export declare const UiPopup: UiComponent
 export declare const UiProgressBar: UiComponent
 export declare const UiPrompt: UiComponent
@@ -105,10 +111,15 @@ export declare const UiRadio: UiComponent
 export declare const UiSectionHeading: UiComponent
 export declare const UiSegmented: UiComponent
 export declare const UiSelect: UiComponent
+export declare const UiSidebar: UiComponent
+export declare const UiSidebarGroup: UiComponent
+export declare const UiSidebarItem: UiComponent
 export declare const UiSlider: UiComponent
 export declare const UiSpinner: UiComponent
+export declare const UiStatCard: UiComponent
 export declare const UiStepper: UiComponent
 export declare const UiTable: UiComponent
+export declare const UiTabs: UiComponent
 export declare const UiThemeToggle: UiComponent
 export declare const UiToast: UiComponent
 export declare const UiToggle: UiComponent
@@ -140,7 +151,7 @@ export default NumoriUI
  * are tree-shaken. Keys become the registered tag names verbatim.
  *
  * Prefer this over \`NumoriUI\` when bundle size matters: \`app.use(NumoriUI)\`
- * references all 29 components and so bundles all of them.
+ * references every component and so bundles all of them.
  */
 export declare function createNumoriUI(
   components: Record<string, Component>,

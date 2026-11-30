@@ -1,6 +1,6 @@
 # Numori UI
 
-The Numori design system as a standalone Vue 3 component library. 38 components, Tailwind CSS v4, no
+The Numori design system as a standalone Vue 3 component library. 49 components, Tailwind CSS v4, no
 TypeScript, consumable as a **Nuxt module** or a **Vite plugin**.
 
 Extracted from [Numori Notes](https://github.com/Numori-Ecosystem/Numori-Notes), where these
@@ -316,6 +316,13 @@ built-in validation), `UiSelect` (searchable, groupable, teleported panel), `UiC
 `UiTable` (data table with a built-in comparison mode), `UiCodeBlock` (copyable snippet), `UiListMenu`,
 `UiListMenuItem`, `UiDivider`, `UiAvatar`, `UiKbd`, `UiIcon`
 
+**Application & dashboard** — `UiAppShell` (sidebar + sticky top bar + content, off-canvas drawer
+on small screens), `UiSidebar`, `UiSidebarGroup`, `UiSidebarItem` (router-agnostic: `to`, `href` or a
+button), `UiPageHeader` (title, badges, description, actions), `UiTabs` (WAI-ARIA tabs with keyboard
+navigation), `UiStatCard`, `UiEmptyState`, `UiDescriptionList`, `UiPagination`, `UiCopyField`
+(copyable value with masking for secrets). `UiTable` also covers dashboards: sortable columns, empty
+and loading states, clickable rows.
+
 External classes always win. `UiButton` merges them with
 [tailwind-merge](https://github.com/dcastil/tailwind-merge), so `class="bg-gray-100"` genuinely
 replaces the variant's background instead of fighting it:
@@ -445,28 +452,20 @@ npm run lint
 
 ### Syncing from Numori Notes
 
-Numori Notes remains where these components are developed. `scripts/sync-from-notes.mjs` re-ports
-them and makes them free-standing: it injects explicit `vue` imports in place of Nuxt's
-auto-imports, rewrites `<Icon>` to `<UiIcon>`, points VueUse-style helpers at the local equivalents,
-imports sibling components explicitly, and fixes Tailwind v3 syntax. Two components need
-hand-written SSR fixes, which are recorded in the script so re-running reapplies them.
-
-```bash
-npm run sync           # defaults to ../numori-notes
-npm run sync -- /path/to/numori-notes
-npm run icons && npm run build && npm test
-```
-
-It reports anything it could not translate mechanically and exits non-zero, so an upstream change
-that outgrows the codemod fails loudly instead of shipping broken.
+The components were first developed inside Numori Notes and ported here with
+`scripts/sync-from-notes.mjs`. That direction has ended: Numori Notes now installs this package from
+npm and no longer has a `components/ui/` directory, so **this repository is the source of truth**.
+The script is kept as a record of what the port changed (explicit `vue` imports, `<Icon>` to
+`<UiIcon>`, local VueUse-style helpers, Tailwind v3 fixes). Pointed at a tree without that directory,
+it exits with an error before writing anything.
 
 ## Changelog
 
 See [CHANGELOG.md](./CHANGELOG.md) for the release history. The current release is
-**0.4.0**, a consolidation-and-polish release: `UiButtonsGroup` folds into `UiSegmented` and
-`UiComparisonTable` into a general `UiTable`, `UiButton` shapes are trimmed to `round` / `pill` /
-`square`, and a class of SSR hydration bugs is fixed. It is a breaking release — see the changelog
-for migration notes.
+**0.5.0**, which adds eleven application and dashboard components (`UiAppShell`, `UiSidebar`,
+`UiSidebarGroup`, `UiSidebarItem`, `UiPageHeader`, `UiTabs`, `UiStatCard`, `UiEmptyState`,
+`UiDescriptionList`, `UiPagination`, `UiCopyField`) and gives `UiTable` sorting plus empty and
+loading states. It is backwards compatible with 0.4.0.
 
 ## Licence and attribution
 

@@ -1,12 +1,14 @@
 <template>
   <div>
-    <label v-if="label" :class="labelClasses">
+    <label v-if="label" :id="labelId" :for="controlId" :class="labelClasses">
       {{ label }}
       <span v-if="optional" class="font-normal text-gray-400 dark:text-gray-600">(optional)</span>
     </label>
     <slot />
-    <p v-if="hint" class="text-xs text-gray-500 dark:text-gray-500 mt-1">{{ hint }}</p>
-    <p v-if="error" class="text-xs text-red-600 dark:text-red-400 mt-1">{{ error }}</p>
+    <p v-if="hint" :id="hintId" class="text-xs text-gray-500 dark:text-gray-500 mt-1">{{ hint }}</p>
+    <p v-if="error" :id="errorId" class="text-xs text-red-600 dark:text-red-400 mt-1">
+      {{ error }}
+    </p>
   </div>
 </template>
 
@@ -38,9 +40,15 @@
  *   <UiToggle v-model="ligatures" />
  * </UiFormField>
  *
+ * The label is associated with the control: UiInput, UiSelect, UiToggle,
+ * UiCheckbox and UiSegmented pick up the field's id, so the label, hint and
+ * error are announced by screen readers and clicking the label focuses the
+ * control. For any other control, give it the id passed as `for`.
+ *
  * @slot default — Form control (e.g. UiInput, UiSelect, UiToggle)
  */
-import { computed } from 'vue'
+import { computed, provide, useId } from 'vue'
+import { FORM_FIELD_KEY } from '../internal/formField.js'
 const props = defineProps({
   /**
    * Label text displayed above the input.
@@ -76,6 +84,31 @@ const props = defineProps({
    * @default false
    */
   inline: { type: Boolean, default: false },
+
+  /**
+   * Id of the control the label points at. Generated when omitted; set it
+   * when the control is not a Numori UI form component.
+   * @type {string}
+   * @default ''
+   */
+  for: { type: String, default: '' },
+})
+
+const uid = useId()
+const controlId = computed(() => props.for || `${uid}-control`)
+const labelId = `${uid}-label`
+const hintId = `${uid}-hint`
+const errorId = `${uid}-error`
+
+provide(FORM_FIELD_KEY, {
+  controlId,
+  labelId,
+  describedBy: computed(
+    () =>
+      [props.hint ? hintId : null, props.error ? errorId : null].filter(Boolean).join(' ') ||
+      undefined,
+  ),
+  invalid: computed(() => !!props.error),
 })
 
 const labelClasses = computed(() =>

@@ -1,6 +1,8 @@
 <template>
   <input
+    :id="field?.controlId.value"
     type="checkbox"
+    :aria-describedby="field?.describedBy.value"
     :checked="modelValue ?? checked"
     :disabled="disabled"
     class="rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500"
@@ -31,6 +33,7 @@
  */
 import { computed } from 'vue'
 import { checkableSizeClass } from '../internal/controlSizes.js'
+import { useFormField } from '../internal/formField.js'
 const props = defineProps({
   /**
    * Controlled checked state (v-model). Takes priority over `checked` when defined.
@@ -63,6 +66,8 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:modelValue', 'change'])
+
+const field = useFormField()
 
 const sizeClass = computed(() => checkableSizeClass(props.size))
 

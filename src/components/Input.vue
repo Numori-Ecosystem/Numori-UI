@@ -43,7 +43,10 @@
       <!-- Textarea mode: multi-line text input with custom scrollbar styling -->
       <textarea
         v-if="isTextarea"
+        :id="field?.controlId.value"
         ref="inputRef"
+        :aria-describedby="field?.describedBy.value"
+        :aria-invalid="field?.invalid.value ? 'true' : undefined"
         :value="modelValue"
         :placeholder="placeholder"
         :required="required"
@@ -71,7 +74,10 @@
 
       <input
         v-if="!isTextarea"
+        :id="field?.controlId.value"
         ref="inputRef"
+        :aria-describedby="field?.describedBy.value"
+        :aria-invalid="field?.invalid.value ? 'true' : undefined"
         :type="computedType"
         :value="modelValue"
         :placeholder="placeholder"
@@ -217,6 +223,7 @@
  */
 import { ref, computed, watch, useSlots } from 'vue'
 import UiIcon from '../icons/Icon.vue'
+import { useFormField } from '../internal/formField.js'
 const props = defineProps({
   /**
    * Bound value (v-model).
@@ -420,6 +427,8 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:modelValue', 'validation'])
+
+const field = useFormField()
 
 const inputRef = ref(null)
 const passwordVisible = ref(false)

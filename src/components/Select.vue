@@ -19,8 +19,10 @@
 
     <!-- Trigger button: shows selected value, placeholder, or loading spinner -->
     <button
+      :id="field?.controlId.value"
       ref="triggerRef"
       type="button"
+      :aria-describedby="field?.describedBy.value"
       :disabled="disabled || loading"
       :aria-label="ariaLabel"
       :class="[triggerClasses, disabled || loading ? 'opacity-50 cursor-not-allowed' : '']"
@@ -174,6 +176,7 @@
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import UiIcon from '../icons/Icon.vue'
 import { MENU_PANEL_CLASS } from '../internal/menu.js'
+import { useFormField } from '../internal/formField.js'
 const props = defineProps({
   /**
    * Currently selected value (v-model).
@@ -257,6 +260,8 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:modelValue'])
+
+const field = useFormField()
 
 const containerRef = ref(null)
 const triggerRef = ref(null)

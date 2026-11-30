@@ -87,6 +87,13 @@ const CASES = [
     absent: ['Numpad', 'Popup', 'Prompt', 'Select', 'Tooltip'],
   },
   {
+    name: 'named import: UiTabs + UiPagination + UiStatCard',
+    // The dashboard pieces must not drag in the form or overlay components.
+    code: `import { UiTabs, UiPagination, UiStatCard } from 'numori-ui'\nglobalThis.x = [UiTabs, UiPagination, UiStatCard]`,
+    maxBytes: 30_000,
+    absent: ['Button', 'Input', 'Modal', 'Numpad', 'Popup', 'Prompt', 'Select', 'Tooltip'],
+  },
+  {
     name: 'source import: Kbd.vue',
     code: `import UiKbd from 'numori-ui/src/components/Kbd.vue'\nglobalThis.x = UiKbd`,
     maxBytes: 2_000,
@@ -102,10 +109,12 @@ const CASES = [
   },
   {
     name: 'app.use(NumoriUI) — registers everything',
-    // Not a failure: a plugin that registers all 29 must reference all 29. The
-    // case is here to document the cost and to keep it from growing unnoticed.
+    // Not a failure: a plugin that registers every component must reference
+    // every component. The case is here to document the cost and to keep it
+    // from growing unnoticed. Raised from 120 kB in 0.5.0, which added eleven
+    // dashboard components (about 13 kB together).
     code: `import NumoriUI from 'numori-ui'\nglobalThis.x = NumoriUI`,
-    maxBytes: 120_000,
+    maxBytes: 150_000,
     present: ['Button', 'Input', 'Modal', 'Numpad', 'Popup', 'Prompt', 'Select', 'Tooltip'],
   },
 ]

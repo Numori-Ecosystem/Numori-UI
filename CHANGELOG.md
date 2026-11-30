@@ -7,6 +7,70 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 While the library is pre-1.0, minor versions may add components and options; patch
 versions are fixes.
 
+## [0.5.0] — 2026-11-30
+
+Application and dashboard building blocks. Eleven new components cover the frame
+of an application (shell, sidebar, page header, tabs) and the pieces admin
+screens are made of (stat cards, empty states, description lists, pagination,
+copyable secrets). `UiTable` gains sorting and empty/loading states. Nothing
+existing changes behaviour, so this is a drop-in upgrade from 0.4.0. The library
+is now 49 components (50 registered tags, including `UiIcon`).
+
+### Added
+
+- **`UiAppShell`** — sidebar, sticky top bar and content area. The sidebar is
+  pinned from `lg` up and becomes an off-canvas drawer below that (backdrop,
+  Escape, and `inert` while closed so hidden links are not tab stops). Includes
+  a skip link, `v-model:open`, and `sidebarWidth` / `maxWidth` / `padded`.
+- **`UiSidebar`**, **`UiSidebarGroup`**, **`UiSidebarItem`** — a labelled
+  `<nav>` with header and footer regions, labelled groups, and router-agnostic
+  items: `to` renders through `RouterLink` (or any `tag`, such as `NuxtLink`),
+  `href` an anchor, neither a button. `active` sets `aria-current="page"`; items
+  take an icon and a count badge, and close the shell's drawer when chosen.
+- **`UiPageHeader`** — breadcrumb, title (heading `level` 1–3), inline badges,
+  description and an actions area that wraps on narrow screens.
+- **`UiTabs`** — the WAI-ARIA tabs pattern: `tablist` / `tab` / `tabpanel`
+  roles, a roving `tabindex`, arrow keys, Home and End, skipping disabled tabs.
+  `line` and `pill` variants, per-tab icons and badges, and `:panel="false"` for
+  tabs that only navigate.
+- **`UiStatCard`** — label, value, tinted icon, trend delta and hint, with a
+  same-height loading placeholder. Built on `UiCard`.
+- **`UiEmptyState`** — icon, title, description and actions, with `compact` and
+  `bordered` variants.
+- **`UiDescriptionList`** — label/value pairs as a real `<dl>` in `inline`,
+  `stacked` or `grid` layouts, with monospace values, hints, explicit empty text
+  and a `#value` slot.
+- **`UiPagination`** — first, last and current ± `siblings` pages with gaps, a
+  "21–40 of 134" summary, `v-model:page`, and every label configurable.
+- **`UiCopyField`** — a read-only value with a copy button. With `secret` the
+  value is masked until revealed, and the real text is not rendered while
+  masked.
+- **`UiTable`** — controlled sorting (`sortable` columns, `sort-key`,
+  `sort-direction`, a `sort` event, `aria-sort`), `loading` (a spinner, or
+  dimmed rows while refreshing), `emptyText` and an `#empty` slot, and
+  `clickable-rows` with a `row-click` event that also fires on Enter.
+- Icons `menu`, `arrow-up`, `arrow-down`, `unfold-more-horizontal`,
+  `inbox-outline`, `trending-up`, `trending-down` and `trending-neutral` added
+  to the bundled set.
+
+### Fixed
+
+- **`UiFormField` labels now reach the control.** The `<label>` was not
+  associated with anything, so clicking it did nothing and screen readers
+  announced inputs without their label, hint or error. The field now provides
+  an id that `UiInput`, `UiSelect`, `UiToggle`, `UiCheckbox` and `UiSegmented`
+  apply to their real control, along with `aria-describedby` (hint and error)
+  and `aria-invalid` (when there is an error). For other controls, pass the
+  control's id as the new `for` prop.
+
+### Changed
+
+- The `app.use(NumoriUI)` tree-shaking budget rises from 120 kB to 150 kB to
+  cover the new components. Named imports are unaffected, and a new case checks
+  that the dashboard components do not pull in forms or overlays.
+- README: Numori UI is now the source of truth for its components. The note
+  saying Numori Notes is where they are developed was out of date.
+
 ## [0.4.0] — 2026-08-31
 
 A consolidation-and-polish release. Two components fold into more capable,
@@ -167,6 +231,8 @@ including `UiIcon`). All additions are backward compatible.
 - First published release: 28 components (29 registered tags), consumable as a
   Nuxt module, a Vite plugin or a framework-agnostic Vue plugin.
 
+[0.5.0]: https://github.com/Numori-Ecosystem/Numori-UI/releases/tag/v0.5.0
+[0.4.0]: https://github.com/Numori-Ecosystem/Numori-UI/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Numori-Ecosystem/Numori-UI/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Numori-Ecosystem/Numori-UI/releases/tag/v0.2.0
 [0.1.1]: https://github.com/Numori-Ecosystem/Numori-UI/releases/tag/v0.1.1

@@ -110,6 +110,10 @@ await check(
           DropdownItem: { icon: 'mdi:pencil', label: 'Edit' },
           DropdownSubmenu: { icon: 'mdi:cog-outline', label: 'Settings' },
           CodeBlock: { code: 'npm install numori-ui' },
+          CopyField: { value: 'abc' },
+          DescriptionList: { items: [{ label: 'A', value: 1 }] },
+          Pagination: { total: 10 },
+          Tabs: { tabs: [{ value: 'a', label: 'A' }] },
           Table: {
             caption: 'Demo',
             columns: [
@@ -503,6 +507,261 @@ await check(
     }),
   ['<th', 'scope="row"', 'Feature', 'Numori', 'bg-primary-50', 'Open source', '<svg'],
 )
+
+/* ── Dashboard building blocks (0.5.0) ──────────────────────────────── */
+{
+  const {
+    UiAppShell,
+    UiCopyField,
+    UiDescriptionList,
+    UiEmptyState,
+    UiPageHeader,
+    UiPagination,
+    UiSidebar,
+    UiSidebarGroup,
+    UiSidebarItem,
+    UiStatCard,
+    UiTabs,
+  } = lib
+
+  await check(
+    'AppShell renders skip link, menu button, sidebar and main landmark',
+    () =>
+      h(
+        UiAppShell,
+        { menuLabel: 'Open nav' },
+        {
+          sidebar: () => h(UiSidebar, { label: 'Main' }, () => 'items'),
+          header: () => 'Top bar',
+          default: () => 'Page body',
+        },
+      ),
+    [
+      'Skip to content',
+      '<aside',
+      'aria-label="Open nav"',
+      'aria-expanded="false"',
+      '-translate-x-full',
+      '<main',
+      'Top bar',
+      'Page body',
+    ],
+  )
+
+  await check(
+    'AppShell without a sidebar omits the drawer and menu button',
+    () => h(UiAppShell, null, { default: () => 'Only content' }),
+    ['Only content', '<main'],
+  )
+
+  await check(
+    'Sidebar is a labelled nav with header and footer regions',
+    () =>
+      h(
+        UiSidebar,
+        { label: 'Primary' },
+        { header: () => 'Brand', default: () => 'Items', footer: () => 'Account' },
+      ),
+    ['<nav', 'aria-label="Primary"', 'Brand', 'Items', 'Account'],
+  )
+
+  await check(
+    'SidebarGroup labels its group',
+    () => h(UiSidebarGroup, { label: 'Manage' }, () => 'x'),
+    ['role="group"', 'aria-labelledby=', 'Manage'],
+  )
+
+  await check(
+    'SidebarItem with href renders an active anchor with a badge',
+    () =>
+      h(UiSidebarItem, { href: '/apps', icon: 'mdi:sync', active: true, badge: 3 }, () => 'Apps'),
+    ['<a', 'href="/apps"', 'aria-current="page"', 'bg-primary-50', '>3<', 'Apps', '<svg'],
+  )
+
+  await check(
+    'SidebarItem without a target is a button',
+    () => h(UiSidebarItem, null, () => 'Action'),
+    ['<button', 'type="button"', 'Action'],
+  )
+
+  await check(
+    'PageHeader renders title, description and actions',
+    () =>
+      h(
+        UiPageHeader,
+        { title: 'Apps', description: 'All of them', level: 2 },
+        { actions: () => h(UiButton, null, () => 'New app') },
+      ),
+    ['<h2', 'Apps', 'All of them', 'New app'],
+  )
+
+  await check(
+    'StatCard shows label, value, delta and hint',
+    () =>
+      h(UiStatCard, {
+        label: 'Connections',
+        value: 128,
+        icon: 'mdi:sync',
+        delta: '+4',
+        trend: 'up',
+        hint: 'last hour',
+      }),
+    ['Connections', '128', '+4', 'text-success-700', 'last hour', 'rounded-2xl'],
+  )
+
+  await check(
+    'StatCard loading shows a placeholder and aria-busy',
+    () => h(UiStatCard, { label: 'Docs', value: 9, loading: true }),
+    ['aria-busy="true"', 'animate-pulse'],
+  )
+
+  await check(
+    'EmptyState renders title, description and actions',
+    () =>
+      h(UiEmptyState, { title: 'No apps yet', description: 'Create one', bordered: true }, () =>
+        h(UiButton, null, () => 'Create'),
+      ),
+    ['<h3', 'No apps yet', 'Create one', 'border-dashed', 'Create'],
+  )
+
+  await check(
+    'DescriptionList renders dt/dd pairs with empty text',
+    () =>
+      h(UiDescriptionList, {
+        items: [
+          { label: 'App id', value: 'notes', mono: true },
+          { label: 'Audience', value: null },
+        ],
+      }),
+    ['<dl', '<dt', '<dd', 'App id', 'notes', 'font-mono', '—'],
+  )
+
+  await check(
+    'Tabs implement the ARIA tabs pattern with a roving tabindex',
+    () =>
+      h(
+        UiTabs,
+        {
+          modelValue: 'b',
+          ariaLabel: 'Sections',
+          tabs: [
+            { value: 'a', label: 'Alpha' },
+            { value: 'b', label: 'Beta', badge: 2 },
+            { value: 'c', label: 'Gamma', disabled: true },
+          ],
+        },
+        { default: ({ active }) => `Panel ${active}` },
+      ),
+    [
+      'role="tablist"',
+      'aria-label="Sections"',
+      'role="tab"',
+      'aria-selected="true"',
+      'tabindex="0"',
+      'tabindex="-1"',
+      'role="tabpanel"',
+      'Panel b',
+      'disabled',
+    ],
+  )
+
+  await check(
+    'Pagination shows summary, current page and gaps',
+    () => h(UiPagination, { page: 5, pageSize: 10, total: 200 }),
+    ['41–50 of 200', 'aria-current="page"', '…', 'aria-label="Previous page"', '>20<'],
+  )
+
+  await check(
+    'Pagination with no items says so and hides the controls',
+    () => h(UiPagination, { total: 0 }),
+    ['No items'],
+  )
+
+  await check(
+    'CopyField masks a secret and keeps the value out of the markup',
+    () => h(UiCopyField, { value: 'super-secret-signing-key', secret: true }),
+    ['••••', 'aria-label="Reveal"', 'aria-label="Copy"', 'aria-label="Hidden value"'],
+  )
+
+  {
+    const app = createSSRApp({
+      render: () => h(UiCopyField, { value: 'super-secret-signing-key', secret: true }),
+    })
+    const html = await renderToString(app)
+    if (html.includes('super-secret-signing-key')) {
+      failed++
+      results.push('✗ CopyField leaked a masked secret into the markup')
+    } else {
+      results.push('✓ CopyField never renders a masked secret')
+    }
+  }
+
+  {
+    const { UiFormField, UiInput: Input, UiToggle: Toggle } = lib
+    const app = createSSRApp({
+      render: () =>
+        h('div', [
+          h(UiFormField, { label: 'Email', hint: 'Work address', error: 'Required' }, () =>
+            h(Input, { modelValue: '' }),
+          ),
+          h(UiFormField, { label: 'Enabled' }, () => h(Toggle, { modelValue: true })),
+        ]),
+    })
+    const html = await renderToString(app)
+    const forIds = [...html.matchAll(/<label[^>]*\sfor="([^"]+)"/g)].map((m) => m[1])
+    const linked = forIds.length === 2 && forIds.every((id) => html.includes(`id="${id}"`))
+    const described = /aria-describedby="[^"]+-hint [^"]+-error"/.test(html)
+    const invalid = html.includes('aria-invalid="true"')
+    if (linked && described && invalid) {
+      results.push('✓ FormField labels, hints and errors are linked to the control')
+    } else {
+      failed++
+      results.push(
+        `✗ FormField association (linked=${linked}, described=${described}, invalid=${invalid})\n    got: ${html.slice(0, 400)}`,
+      )
+    }
+  }
+
+  await check(
+    'CopyField shows a plain value',
+    () => h(UiCopyField, { value: 'wss://crdt.example/notes' }),
+    ['wss://crdt.example/notes', 'font-mono'],
+  )
+
+  await check(
+    'Table sortable header exposes aria-sort and a sort button',
+    () =>
+      h(UiTable, {
+        columns: [
+          { key: 'id', label: 'Id', sortable: true },
+          { key: 'size', label: 'Size', sortable: true },
+        ],
+        rows: [{ id: 'a', size: 1 }],
+        sortKey: 'id',
+        sortDirection: 'desc',
+      }),
+    ['aria-sort="descending"', 'aria-sort="none"', '<button'],
+  )
+
+  await check(
+    'Table shows empty text when there are no rows',
+    () => h(UiTable, { columns: [{ key: 'a', label: 'A' }], rows: [], emptyText: 'Nothing here' }),
+    ['Nothing here', 'colspan="1"'],
+  )
+
+  await check(
+    'Table loading with no rows shows a spinner and aria-busy',
+    () => h(UiTable, { columns: [{ key: 'a', label: 'A' }], rows: [], loading: true }),
+    ['aria-busy="true"', 'animate-spin', 'Loading'],
+  )
+
+  await check(
+    'Table clickable rows are focusable',
+    () =>
+      h(UiTable, { columns: [{ key: 'a', label: 'A' }], rows: [{ a: 1 }], clickableRows: true }),
+    ['tabindex="0"', 'cursor-pointer'],
+  )
+}
 
 /* ── Plugin behaviour ───────────────────────────────────────────────── */
 

@@ -933,6 +933,199 @@
           </div>
         </div>
       </section>
+
+      <section class="space-y-4">
+        <UiSectionHeading
+          eyebrow="0.5.0"
+          title="Dashboard"
+          description="Application shell and admin building blocks."
+        />
+
+        <div :class="panel">
+          <p :class="panelLabel">
+            UiAppShell · UiSidebar · UiSidebarGroup · UiSidebarItem · UiPageHeader
+          </p>
+          <div
+            class="h-[28rem] overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800 [transform:translateZ(0)]"
+          >
+            <UiAppShell max-width="none">
+              <template #sidebar>
+                <UiSidebar label="Demo">
+                  <template #header><strong class="text-sm">Numori CRDT</strong></template>
+                  <UiSidebarItem
+                    icon="mdi:view-grid"
+                    :active="dash.nav === 'home'"
+                    @click="dash.nav = 'home'"
+                    >Dashboard</UiSidebarItem
+                  >
+                  <UiSidebarGroup label="Manage">
+                    <UiSidebarItem
+                      icon="mdi:sync"
+                      :badge="3"
+                      :active="dash.nav === 'apps'"
+                      @click="dash.nav = 'apps'"
+                      >Apps</UiSidebarItem
+                    >
+                    <UiSidebarItem
+                      icon="mdi:account-group"
+                      :active="dash.nav === 'users'"
+                      @click="dash.nav = 'users'"
+                      >Users</UiSidebarItem
+                    >
+                    <UiSidebarItem icon="mdi:lock" disabled>Locked</UiSidebarItem>
+                  </UiSidebarGroup>
+                  <template #footer
+                    ><p class="px-3 text-xs text-gray-500">Signed in as ada</p></template
+                  >
+                </UiSidebar>
+              </template>
+              <template #header
+                ><span class="text-sm text-gray-500">Top bar · {{ dash.nav }}</span></template
+              >
+              <UiPageHeader
+                title="Apps"
+                description="Every application that syncs through this service."
+              >
+                <template #meta><UiBadge color="green">3 active</UiBadge></template>
+                <template #actions
+                  ><UiButton size="sm"
+                    ><UiIcon name="mdi:plus" class="size-4" />New app</UiButton
+                  ></template
+                >
+              </UiPageHeader>
+              <UiTabs
+                v-model="dash.tab"
+                aria-label="Demo tabs"
+                :tabs="[
+                  { value: 'overview', label: 'Overview', icon: 'mdi:view-grid' },
+                  { value: 'keys', label: 'Keys', badge: 2 },
+                  { value: 'off', label: 'Disabled', disabled: true },
+                  { value: 'danger', label: 'Danger zone' },
+                ]"
+              >
+                <template #default="{ active }">
+                  <p class="text-sm text-gray-500">Active tab: {{ active }}</p>
+                </template>
+              </UiTabs>
+            </UiAppShell>
+          </div>
+        </div>
+
+        <div :class="panel">
+          <p :class="panelLabel">UiStatCard</p>
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <UiStatCard
+              label="Connections"
+              :value="128"
+              icon="mdi:sync"
+              delta="+12"
+              trend="up"
+              hint="vs. 1h ago"
+            />
+            <UiStatCard
+              label="Documents"
+              value="4,210"
+              icon="mdi:note-text-outline"
+              color="success"
+            />
+            <UiStatCard
+              label="Denials"
+              :value="3"
+              icon="mdi:shield-lock-outline"
+              color="error"
+              delta="+2"
+              trend="up"
+              delta-color="red"
+            />
+            <UiStatCard label="Loading" :value="0" loading />
+          </div>
+        </div>
+
+        <div :class="panel">
+          <p :class="panelLabel">UiTabs variant="pill"</p>
+          <UiTabs
+            v-model="dash.pill"
+            variant="pill"
+            :panel="false"
+            :tabs="[
+              { value: 'day', label: 'Day' },
+              { value: 'week', label: 'Week' },
+              { value: 'month', label: 'Month' },
+            ]"
+          />
+        </div>
+
+        <div :class="panel">
+          <p :class="panelLabel">UiTable sortable · clickable · UiPagination</p>
+          <UiTable
+            caption="Documents"
+            hide-caption
+            :columns="[
+              { key: 'id', label: 'Document', sortable: true },
+              { key: 'size', label: 'Size', align: 'right', sortable: true },
+            ]"
+            :rows="sortedDocs"
+            row-key="id"
+            :sort-key="dash.sort.key"
+            :sort-direction="dash.sort.direction"
+            :loading="dash.loading"
+            clickable-rows
+            @sort="dash.sort = $event"
+            @row-click="notify(`Row ${$event.id}`)"
+          />
+          <div class="flex gap-2">
+            <UiButton size="sm" variant="outline" color="gray" @click="dash.loading = !dash.loading"
+              >Toggle loading</UiButton
+            >
+          </div>
+          <UiTable caption="Empty" hide-caption :columns="[{ key: 'a', label: 'A' }]" :rows="[]">
+            <template #empty>
+              <UiEmptyState
+                compact
+                icon="mdi:sync"
+                title="No apps yet"
+                description="Register an app to give its clients a place to sync."
+              >
+                <UiButton size="sm"><UiIcon name="mdi:plus" class="size-4" />New app</UiButton>
+              </UiEmptyState>
+            </template>
+          </UiTable>
+          <UiPagination v-model:page="dash.page" :page-size="20" :total="534" />
+        </div>
+
+        <div :class="panel">
+          <p :class="panelLabel">UiDescriptionList · UiCopyField</p>
+          <UiDescriptionList
+            :items="[
+              { label: 'App id', value: 'notes', mono: true },
+              { label: 'Storage', value: 'postgres' },
+              { label: 'Audience', value: null, hint: 'Optional app/aud claim' },
+              { key: 'url', label: 'Connect URL', value: 'wss://crdt.numori.app/notes' },
+              { key: 'secret', label: 'Signing key', value: '7f3c9a0e1b2d4c5f6a7b8c9d0e1f2a3b' },
+            ]"
+          >
+            <template #value="{ item, value }">
+              <UiCopyField v-if="item.key === 'url'" :value="value" size="sm" />
+              <UiCopyField
+                v-else-if="item.key === 'secret'"
+                :value="value"
+                size="sm"
+                secret
+                show-copy-text
+              />
+              <template v-else>{{ value ?? '—' }}</template>
+            </template>
+          </UiDescriptionList>
+          <UiDescriptionList
+            layout="grid"
+            :items="[
+              { label: 'Uptime', value: '3d 4h' },
+              { label: 'Version', value: '2.0.0' },
+              { label: 'Database', value: 'ok' },
+            ]"
+          />
+        </div>
+      </section>
     </div>
 
     <!-- Teleported overlays -->
@@ -990,7 +1183,7 @@
  * components out of the package, and that Tailwind generates their utilities
  * from the `@source` declarations in `numori-ui/css`.
  */
-import { ref, reactive, onMounted } from 'vue'
+import { computed, ref, reactive, onMounted } from 'vue'
 
 // Shared panel styling so each component/variation is easy to identify.
 const panel =
@@ -1208,6 +1401,26 @@ const onConfirm = () => {
 }
 
 const bannerOpen = ref(true)
+
+// ── Dashboard demo ──
+const dash = reactive({
+  nav: 'apps',
+  tab: 'overview',
+  pill: 'week',
+  page: 3,
+  loading: false,
+  sort: { key: 'size', direction: 'desc' },
+})
+const docs = [
+  { id: 'doc-alpha', size: 2048 },
+  { id: 'doc-beta', size: 512 },
+  { id: 'doc-gamma', size: 8192 },
+]
+const sortedDocs = computed(() => {
+  const { key, direction } = dash.sort
+  const sign = direction === 'desc' ? -1 : 1
+  return [...docs].sort((a, b) => (a[key] > b[key] ? sign : a[key] < b[key] ? -sign : 0))
+})
 
 // ── Toasts ──
 const TOAST_ICONS = {

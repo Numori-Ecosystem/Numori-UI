@@ -2,6 +2,8 @@
   <div
     role="group"
     :aria-label="ariaLabel"
+    :aria-labelledby="ariaLabel ? undefined : field?.labelId"
+    :aria-describedby="field?.describedBy.value"
     class="relative p-1"
     :class="[
       block ? 'grid w-full' : 'inline-grid',
@@ -98,6 +100,7 @@
  */
 import { computed } from 'vue'
 import UiIcon from '../icons/Icon.vue'
+import { useFormField } from '../internal/formField.js'
 
 const props = defineProps({
   /**
@@ -162,6 +165,8 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:modelValue'])
+
+const field = useFormField()
 
 const count = computed(() => props.options?.length || 1)
 
