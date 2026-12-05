@@ -1,5 +1,8 @@
 <template>
-  <div class="min-h-dvh bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
+  <div
+    class="min-h-dvh bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100"
+    style="--ui-shell-header-height: calc(3.5rem + env(safe-area-inset-top, 0px))"
+  >
     <!-- Skip link: the first tab stop jumps past the sidebar to the content. -->
     <a
       :href="`#${mainId}`"
@@ -28,6 +31,11 @@
       class="fixed inset-y-0 left-0 z-50 flex flex-col border-r border-gray-200 bg-white transition-transform duration-200 ease-out motion-reduce:transition-none lg:translate-x-0 dark:border-gray-800 dark:bg-gray-900"
       :class="[widthClass, isOpen ? 'translate-x-0' : '-translate-x-full']"
       :inert="!isDesktop && !isOpen ? true : undefined"
+      style="
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        padding-left: env(safe-area-inset-left, 0px);
+      "
     >
       <slot name="sidebar" :close="close" />
     </aside>
@@ -35,7 +43,7 @@
     <div class="flex min-h-dvh flex-col" :class="hasSidebar ? offsetClass : ''">
       <header
         v-if="$slots.header || hasSidebar"
-        class="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-gray-200 bg-white/80 px-4 backdrop-blur sm:px-6 dark:border-gray-800 dark:bg-gray-900/80"
+        class="sticky top-0 z-30 flex h-(--ui-shell-header-height) shrink-0 items-center gap-3 border-b border-gray-200 bg-white/80 pt-[env(safe-area-inset-top,0px)] pr-[max(1rem,env(safe-area-inset-right,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))] backdrop-blur sm:pr-[max(1.5rem,env(safe-area-inset-right,0px))] sm:pl-[max(1.5rem,env(safe-area-inset-left,0px))] dark:border-gray-800 dark:bg-gray-900/80"
       >
         <button
           v-if="hasSidebar"
@@ -87,6 +95,14 @@
  *
  * The drawer state is uncontrolled by default; bind `v-model:open` to drive it
  * yourself (e.g. to close it on route change).
+ *
+ * On notched and edge-to-edge phones (a viewport with `viewport-fit=cover`)
+ * the top bar and the sidebar keep clear of the status bar, the display
+ * cut-out and the home indicator. The top bar's height, insets included, is
+ * the CSS variable `--ui-shell-header-height` inside the shell, for pages
+ * that size themselves to the space below it:
+ * `h-[calc(100dvh-var(--ui-shell-header-height))]`. Elsewhere the insets are
+ * zero and nothing changes.
  *
  * @example
  * <UiAppShell>

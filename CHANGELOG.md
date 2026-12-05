@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 While the library is pre-1.0, minor versions may add components and options; patch
 versions are fixes.
 
+## [0.7.1] — 2026-12-05
+
+### Fixed
+
+- **`UiAppShell` on notched and edge-to-edge phones.** With
+  `viewport-fit=cover` (Capacitor on Android 15 and later is always edge to
+  edge), the top bar sat under the status bar and the sidebar under the
+  status and gesture bars. The top bar now pads for the top inset (and the
+  side insets in landscape), the sidebar for the top, bottom and left
+  insets. Elsewhere the insets are zero and nothing moves.
+
+### Added
+
+- `--ui-shell-header-height`, set inside the shell: the top bar's height
+  with its inset, for content sized to the space below it
+  (`h-[calc(100dvh-var(--ui-shell-header-height))]`).
+
 ## [0.7.0] — 2026-11-30
 
 Compose and mobile building blocks: a chips field for recipients and tags, a
