@@ -7,9 +7,10 @@
   <div
     class="w-full flex items-center gap-3 text-sm text-left transition-colors"
     :class="[sizeClass, colorClass]"
-    :role="isInteractive ? 'button' : undefined"
-    :tabindex="isInteractive && !disabled ? 0 : undefined"
-    :aria-disabled="isInteractive && disabled ? 'true' : undefined"
+    :role="isToggle ? 'switch' : isFocusable ? 'button' : undefined"
+    :aria-checked="isToggle ? (toggle ? 'true' : 'false') : undefined"
+    :tabindex="isFocusable && !disabled ? 0 : undefined"
+    :aria-disabled="isFocusable && disabled ? 'true' : undefined"
     @click="handleClick"
     @keydown="onKeydown"
   >
@@ -21,7 +22,7 @@
     />
     <span class="flex-1 min-w-0">
       <span class="block truncate"><slot /></span>
-      <span v-if="hint" class="block text-xs text-gray-400 dark:text-gray-500 truncate mt-0.5">{{
+      <span v-if="hint" class="block text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">{{
         hint
       }}</span>
     </span>
@@ -119,6 +120,10 @@ const emit = defineEmits(['click', 'update:toggle'])
 const isToggle = computed(() => props.toggle !== undefined)
 const isSelect = computed(() => props.selectRef !== undefined)
 const isInteractive = computed(() => props.clickable || isToggle.value || isSelect.value)
+// A select row is clicked anywhere with a pointer, but its select is what the
+// keyboard reaches: a focusable row around a focusable select would nest one
+// control inside another.
+const isFocusable = computed(() => props.clickable || isToggle.value)
 
 const handleClick = () => {
   if (props.disabled) return
@@ -134,7 +139,7 @@ const handleClick = () => {
 // Keep the row keyboard-operable now that it is a div[role=button] rather than
 // a native button.
 const onKeydown = (e) => {
-  if (!isInteractive.value || props.disabled) return
+  if (!isFocusable.value || props.disabled) return
   if (e.key === 'Enter' || e.key === ' ') {
     e.preventDefault()
     handleClick()

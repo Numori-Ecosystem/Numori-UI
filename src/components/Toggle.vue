@@ -1,25 +1,30 @@
 <template>
-  <!-- Accessible toggle switch rendered as a button with role="switch" -->
-  <button
-    :id="field?.controlId.value"
-    type="button"
-    :disabled="disabled"
-    :aria-describedby="field?.describedBy.value"
+  <!-- Accessible toggle switch rendered as a button with role="switch". A
+       readonly toggle only shows a state that its surroundings control (a
+       UiListMenuItem toggle row is the switch), so it is a plain, hidden
+       <span>: a control inside a control would be announced twice. -->
+  <component
+    :is="readonly ? 'span' : 'button'"
+    :id="readonly ? undefined : field?.controlId.value"
+    :type="readonly ? undefined : 'button'"
+    :disabled="readonly ? undefined : disabled"
+    :aria-describedby="readonly ? undefined : field?.describedBy.value"
+    :aria-hidden="readonly ? 'true' : undefined"
     class="relative inline-flex items-center shrink-0 rounded-full transition-colors"
     :class="[
       sizeClasses.track,
       disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
       modelValue ? activeColor : inactiveColor,
     ]"
-    role="switch"
-    :aria-checked="modelValue"
+    :role="readonly ? undefined : 'switch'"
+    :aria-checked="readonly ? undefined : modelValue"
     @click="toggle"
   >
     <span
       class="inline-block transform rounded-full bg-white transition-transform"
       :class="[sizeClasses.dot, modelValue ? sizeClasses.translateOn : sizeClasses.translateOff]"
     />
-  </button>
+  </component>
 </template>
 
 <script setup>

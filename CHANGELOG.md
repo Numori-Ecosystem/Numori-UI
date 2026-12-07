@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 While the library is pre-1.0, minor versions may add components and options; patch
 versions are fixes.
 
+## [0.7.2] — 2026-12-07
+
+Accessibility fixes found with axe-core (WCAG 2.2 AA) in Numori Mail.
+
+### Fixed
+
+- **`UiSelect` is a proper select-only combobox** (WAI-ARIA APG): the trigger
+  is a `combobox` with `aria-expanded`, `aria-controls` and
+  `aria-activedescendant`; the panel is a `listbox` of `option`s with
+  `aria-selected` (grouped options say their group). It now works from the
+  keyboard: Down / Up / Enter / Space open it, Down / Up / Home / End move,
+  Enter / Space choose, Escape closes (without closing a modal around it),
+  and typing jumps to the matching option. Before, it could only be used
+  with a pointer.
+- **Toggle rows are one switch.** A `UiListMenuItem` with `toggle` is now
+  `role="switch"` with `aria-checked`, and a `readonly` `UiToggle` (the
+  picture of the state in its suffix) renders as a hidden `<span>`, not a
+  second, unnamed, focusable switch inside the row.
+- **Select rows no longer nest controls.** A `UiListMenuItem` with
+  `select-ref` still opens its select when clicked anywhere, but it is no
+  longer focusable itself: the keyboard reaches the select.
+- **`UiVirtualList`** only sets `aria-setsize` / `aria-posinset` on rows with
+  a role that allows them (`item-role`); with `item-role=""` they were
+  invalid on plain `<div>`s.
+- **Contrast.** Secondary text that fell below 4.5:1 now meets it: list
+  menu labels and hints, `UiFormField` hints (dark), `UiDescriptionList`
+  hints, `UiDropdownItem` shortcuts, `UiSelect` subtitles, group headings
+  and "No results", the `gray` `UiAvatar` initials and `UiBadge` text, and
+  the "(optional)" marker.
+
 ## [0.7.1] — 2026-12-05
 
 ### Fixed

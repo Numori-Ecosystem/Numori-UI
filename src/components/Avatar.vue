@@ -140,7 +140,7 @@ const bgClass = computed(() => {
   if (showImage.value) return ''
   const map = {
     primary: 'bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400',
-    gray: 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400',
+    gray: 'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300',
   }
   return map[props.color] || map.primary
 })

@@ -122,6 +122,6 @@ const labelPaddingClass = computed(() => {
 
 const labelColorClass = computed(() => {
   if (props.danger) return 'text-red-400 dark:text-red-600'
-  return 'text-gray-400 dark:text-gray-500'
+  return 'text-gray-500 dark:text-gray-400'
 })
 </script>

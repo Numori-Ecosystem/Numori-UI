@@ -5,7 +5,7 @@
         {{ item.label }}
         <span
           v-if="item.hint"
-          class="mt-0.5 block text-xs font-normal text-gray-400 dark:text-gray-500"
+          class="mt-0.5 block text-xs font-normal text-gray-500 dark:text-gray-400"
           >{{ item.hint }}</span
         >
       </dt>

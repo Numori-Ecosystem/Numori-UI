@@ -2,10 +2,10 @@
   <div>
     <label v-if="label" :id="labelId" :for="controlId" :class="labelClasses">
       {{ label }}
-      <span v-if="optional" class="font-normal text-gray-400 dark:text-gray-600">(optional)</span>
+      <span v-if="optional" class="font-normal text-gray-500 dark:text-gray-400">(optional)</span>
     </label>
     <slot />
-    <p v-if="hint" :id="hintId" class="text-xs text-gray-500 dark:text-gray-500 mt-1">{{ hint }}</p>
+    <p v-if="hint" :id="hintId" class="text-xs text-gray-500 dark:text-gray-400 mt-1">{{ hint }}</p>
     <p v-if="error" :id="errorId" class="text-xs text-red-600 dark:text-red-400 mt-1">
       {{ error }}
     </p>

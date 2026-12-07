@@ -22,12 +22,20 @@
       :id="field?.controlId.value"
       ref="triggerRef"
       type="button"
+      role="combobox"
+      aria-haspopup="listbox"
+      :aria-expanded="isOpen ? 'true' : 'false'"
+      :aria-controls="listboxId"
+      :aria-activedescendant="
+        isOpen && !searchable && activeOption ? optionId(activeOption) : undefined
+      "
       :aria-describedby="field?.describedBy.value"
       :disabled="disabled || loading"
       :aria-label="ariaLabel"
       :class="[triggerClasses, disabled || loading ? 'opacity-50 cursor-not-allowed' : '']"
       :style="autoMinWidth"
       @click="toggleOpen"
+      @keydown="onKeydown"
     >
       <span
         v-if="loading"
@@ -77,16 +85,30 @@
               v-model="searchQuery"
               type="text"
               placeholder="Search..."
+              role="combobox"
+              aria-autocomplete="list"
+              :aria-expanded="isOpen ? 'true' : 'false'"
+              :aria-controls="listboxId"
+              :aria-activedescendant="activeOption ? optionId(activeOption) : undefined"
+              :aria-label="ariaLabel"
               class="w-full px-2.5 py-1.5 text-sm border border-gray-200 dark:border-gray-700 rounded-md bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-300 outline-none focus:ring-1 focus:ring-primary-500 placeholder-gray-400"
-              @keydown.escape.prevent="close"
-              @keydown.enter.prevent="selectFirst"
+              @keydown="onKeydown"
             />
           </div>
           <!-- Options list: ungrouped flat list or grouped sections -->
-          <ul class="max-h-64 overflow-y-auto py-1">
+          <ul
+            :id="listboxId"
+            ref="listRef"
+            role="listbox"
+            :aria-label="ariaLabel"
+            class="max-h-64 overflow-y-auto py-1"
+          >
             <li
               v-if="filteredOptions.length === 0 && filteredGroups.length === 0"
-              class="px-3 py-2 text-sm text-gray-400 dark:text-gray-500"
+              role="option"
+              aria-disabled="true"
+              aria-selected="false"
+              class="px-3 py-2 text-sm text-gray-500 dark:text-gray-400"
             >
               No results
             </li>
@@ -95,10 +117,14 @@
             <template v-if="filteredGroups.length === 0">
               <li
                 v-for="opt in filteredOptions"
+                :id="optionId(opt)"
                 :key="opt.value"
+                role="option"
+                :aria-selected="modelValue === opt.value ? 'true' : 'false'"
                 class="flex items-center gap-2 px-3 cursor-pointer transition-colors"
-                :class="[optionClass(opt.value), opt.subtitle ? 'py-1.5' : 'py-1.5']"
+                :class="[optionClass(opt), opt.subtitle ? 'py-1.5' : 'py-1.5']"
                 @click="select(opt.value)"
+                @mousemove="activeValue = opt.value"
               >
                 <UiIcon v-if="opt.icon" :name="opt.icon" class="w-4 h-4 shrink-0" />
                 <div class="min-w-0">
@@ -116,23 +142,29 @@
             <template v-else>
               <template v-for="group in filteredGroups" :key="group.label">
                 <li
-                  class="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 select-none"
+                  role="presentation"
+                  class="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 select-none"
                 >
                   {{ group.label }}
                 </li>
                 <li
                   v-for="opt in group.options"
+                  :id="optionId(opt)"
                   :key="opt.value"
+                  role="option"
+                  :aria-selected="modelValue === opt.value ? 'true' : 'false'"
+                  :aria-label="group.label ? `${opt.label}, ${group.label}` : undefined"
                   class="flex items-center gap-2 px-3 cursor-pointer transition-colors"
-                  :class="[optionClass(opt.value), opt.subtitle ? 'py-1.5' : 'py-1.5']"
+                  :class="[optionClass(opt), opt.subtitle ? 'py-1.5' : 'py-1.5']"
                   @click="select(opt.value)"
+                  @mousemove="activeValue = opt.value"
                 >
                   <UiIcon v-if="opt.icon" :name="opt.icon" class="w-4 h-4 shrink-0" />
                   <div class="min-w-0">
                     <span class="block truncate text-sm">{{ opt.label }}</span>
                     <span
                       v-if="opt.subtitle"
-                      class="block truncate text-[11px] text-gray-400 dark:text-gray-500 leading-tight"
+                      class="block truncate text-[11px] text-gray-500 dark:text-gray-400 leading-tight"
                       >{{ opt.subtitle }}</span
                     >
                   </div>
@@ -152,8 +184,13 @@
  *
  * Renders a styled trigger button that opens a dropdown panel with filterable options.
  * Supports flat option lists and grouped options (via `group` key on option objects).
- * Includes keyboard navigation (Escape to close, Enter to select first match),
- * automatic drop-up when near the bottom of the viewport, and a loading spinner state.
+ * Follows the WAI-ARIA "select-only combobox" pattern: the trigger is a
+ * `combobox` that opens a `listbox`, and focus stays on the trigger (or the
+ * search field) while `aria-activedescendant` follows the highlighted option.
+ * Keys: Down / Up / Enter / Space open it; Down / Up / Home / End move;
+ * Enter / Space choose; Escape closes; typing jumps to the next option
+ * starting with what was typed. Also: automatic drop-up near the bottom of the
+ * viewport, and a loading spinner state.
  *
  * @example Basic select
  * <UiSelect v-model="color" :options="['Red', 'Green', 'Blue']" placeholder="Pick a color" />
@@ -173,7 +210,7 @@
  *
  * @emits {string | number | boolean} update:modelValue — Emitted when an option is selected
  */
-import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount, useId } from 'vue'
 import UiIcon from '../icons/Icon.vue'
 import { MENU_PANEL_CLASS } from '../internal/menu.js'
 import { useFormField } from '../internal/formField.js'
@@ -403,10 +440,100 @@ const triggerClasses = computed(() => {
   return `${base} ${width} ${sizeMap[props.size] || sizeMap.md}`
 })
 
-const optionClass = (value) =>
-  props.modelValue === value
-    ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300'
-    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+const optionClass = (opt) => {
+  const active = activeValue.value === opt.value ? 'bg-gray-100 dark:bg-gray-700' : ''
+  return props.modelValue === opt.value
+    ? `${active || 'bg-primary-50 dark:bg-primary-900/20'} text-primary-700 dark:text-primary-300`
+    : `${active} text-gray-700 dark:text-gray-300`
+}
+
+// ── Keyboard (select-only combobox) ──────────────────────
+const listboxId = `ui-select-${useId()}`
+const optionId = (opt) => `${listboxId}-${normalizedOptions.value.indexOf(opt)}`
+const listRef = ref(null)
+const activeValue = ref(undefined)
+const pool = computed(() =>
+  hasGroups.value ? filteredGroups.value.flatMap((g) => g.options) : filteredOptions.value,
+)
+const activeOption = computed(() => pool.value.find((o) => o.value === activeValue.value) ?? null)
+
+const setActive = (opt) => {
+  activeValue.value = opt?.value
+  if (!opt) return
+  nextTick(() => document.getElementById(optionId(opt))?.scrollIntoView?.({ block: 'nearest' }))
+}
+
+let typed = ''
+let typedTimer = null
+const typeahead = (char) => {
+  clearTimeout(typedTimer)
+  typed += char.toLowerCase()
+  typedTimer = setTimeout(() => (typed = ''), 500)
+  const list = pool.value
+  const start = Math.max(0, list.indexOf(activeOption.value))
+  const ordered = [...list.slice(start + (typed.length === 1 ? 1 : 0)), ...list.slice(0, start + 1)]
+  const found = ordered.find((o) => o.label.toLowerCase().startsWith(typed))
+  if (found) setActive(found)
+}
+
+const onKeydown = (e) => {
+  if (props.disabled || props.loading) return
+  const list = pool.value
+  const index = list.indexOf(activeOption.value)
+  if (!isOpen.value) {
+    if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) {
+      e.preventDefault()
+      toggleOpen()
+      if (e.key === 'ArrowUp' && !selectedOpt.value) setActive(list.at(-1))
+    } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      // Typing on a closed select picks the matching option straight away.
+      typeahead(e.key)
+      if (activeOption.value) emit('update:modelValue', activeOption.value.value)
+    }
+    return
+  }
+  switch (e.key) {
+    case 'ArrowDown':
+      e.preventDefault()
+      setActive(list[Math.min(list.length - 1, index + 1)] ?? list[0])
+      break
+    case 'ArrowUp':
+      e.preventDefault()
+      setActive(list[Math.max(0, index - 1)] ?? list[0])
+      break
+    case 'Home':
+      e.preventDefault()
+      setActive(list[0])
+      break
+    case 'End':
+      e.preventDefault()
+      setActive(list.at(-1))
+      break
+    case 'Enter':
+      e.preventDefault()
+      if (activeOption.value) select(activeOption.value.value)
+      else if (props.searchable) selectFirst()
+      break
+    case ' ':
+      if (props.searchable && e.target !== triggerRef.value) return
+      e.preventDefault()
+      if (activeOption.value) select(activeOption.value.value)
+      break
+    case 'Escape':
+      e.preventDefault()
+      e.stopPropagation()
+      close()
+      triggerRef.value?.focus()
+      break
+    case 'Tab':
+      close()
+      break
+    default:
+      if (!props.searchable && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey)
+        typeahead(e.key)
+  }
+}
+watch(searchQuery, () => setActive(pool.value[0]))
 
 // ── Interactions ─────────────────────────────────────────
 // Toggle dropdown open/close, auto-detect drop direction, and focus search input
@@ -415,6 +542,7 @@ const toggleOpen = () => {
   isOpen.value = !isOpen.value
   if (isOpen.value) {
     searchQuery.value = ''
+    setActive(selectedOpt.value ?? pool.value[0])
     reposition()
     startTracking()
     nextTick(() => {
@@ -429,6 +557,7 @@ const toggleOpen = () => {
 const select = (value) => {
   emit('update:modelValue', value)
   close()
+  if (props.searchable) triggerRef.value?.focus()
 }
 
 const selectFirst = () => {

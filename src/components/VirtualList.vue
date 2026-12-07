@@ -16,8 +16,8 @@
         v-for="row in visibleRows"
         :key="row.key"
         :role="itemRole || undefined"
-        :aria-setsize="items.length"
-        :aria-posinset="row.index + 1"
+        :aria-setsize="itemRole ? items.length : undefined"
+        :aria-posinset="itemRole ? row.index + 1 : undefined"
         class="absolute inset-x-0"
         :style="{ top: `${row.index * itemHeight}px`, height: `${itemHeight}px` }"
       >
