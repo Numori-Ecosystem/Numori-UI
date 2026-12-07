@@ -39,7 +39,7 @@
     >
       <span
         v-if="loading"
-        class="flex items-center gap-2 truncate text-gray-400 dark:text-gray-500"
+        class="flex items-center gap-2 truncate text-gray-500 dark:text-gray-400"
       >
         <UiIcon :name="spinner" class="w-4 h-4 animate-spin shrink-0" />
         <span>{{ loadingText }}</span>
@@ -47,7 +47,7 @@
       <template v-else>
         <span
           class="flex items-center gap-2 truncate"
-          :class="selectedLabel ? '' : 'text-gray-400 dark:text-gray-500'"
+          :class="selectedLabel ? '' : 'text-gray-500 dark:text-gray-400'"
         >
           <UiIcon v-if="selectedIcon" :name="selectedIcon" class="w-4 h-4 shrink-0" />
           {{ selectedLabel || placeholder || 'Select...' }}
@@ -131,7 +131,7 @@
                   <span class="block truncate text-sm">{{ opt.label }}</span>
                   <span
                     v-if="opt.subtitle"
-                    class="block truncate text-[11px] text-gray-400 dark:text-gray-500 leading-tight"
+                    class="block truncate text-[11px] text-gray-500 dark:text-gray-400 leading-tight"
                     >{{ opt.subtitle }}</span
                   >
                 </div>

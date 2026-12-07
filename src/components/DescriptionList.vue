@@ -17,7 +17,7 @@
         ]"
       >
         <slot name="value" :item="item" :value="item.value">
-          <span v-if="isEmpty(item.value)" class="text-gray-400 dark:text-gray-500">{{
+          <span v-if="isEmpty(item.value)" class="text-gray-500 dark:text-gray-400">{{
             emptyText
           }}</span>
           <template v-else>{{ item.value }}</template>

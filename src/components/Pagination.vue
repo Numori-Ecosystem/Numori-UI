@@ -24,7 +24,7 @@
       >
         <span
           v-if="item.type === 'gap'"
-          class="inline-flex size-9 items-center justify-center text-sm text-gray-400 dark:text-gray-500"
+          class="inline-flex size-9 items-center justify-center text-sm text-gray-500 dark:text-gray-400"
           aria-hidden="true"
           >…</span
         >

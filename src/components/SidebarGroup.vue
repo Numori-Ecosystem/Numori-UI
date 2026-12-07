@@ -3,7 +3,7 @@
     <p
       v-if="label"
       :id="headingId"
-      class="px-3 pb-1.5 text-xs font-semibold tracking-wide text-gray-400 uppercase dark:text-gray-500"
+      class="px-3 pb-1.5 text-xs font-semibold tracking-wide text-gray-500 uppercase dark:text-gray-400"
     >
       {{ label }}
     </p>

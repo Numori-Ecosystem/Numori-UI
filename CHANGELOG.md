@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 While the library is pre-1.0, minor versions may add components and options; patch
 versions are fixes.
 
+## [0.7.3] — 2026-12-07
+
+### Fixed
+
+- **Contrast, the places 0.7.2 missed** (found auditing the Numori UI manual):
+  `UiSelect`'s placeholder and loading text and its grouped options'
+  subtitles, `UiDescriptionList`'s empty value, `UiPagination`'s ellipsis and
+  `UiSidebarGroup`'s labels now meet 4.5:1.
+
 ## [0.7.2] — 2026-12-07
 
 Accessibility fixes found with axe-core (WCAG 2.2 AA) in Numori Mail.
