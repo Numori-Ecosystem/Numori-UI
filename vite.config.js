@@ -80,8 +80,14 @@ export default defineConfig({
         // `.mjs` for the build-tool entries so Node treats them as ESM even if a
         // consumer's tooling ignores package.json "type"; `.js` elsewhere to
         // match the exports map.
-        entryFileNames: (chunk) =>
-          chunk.name === 'nuxt' || chunk.name === 'vite' ? '[name].mjs' : '[name].js',
+        //
+        // The `.vue` suffix is stripped by hand: since Vite 8.4 a
+        // preserved SFC's chunk name keeps it (`components/Button.vue`), which
+        // would rename every published file to `Button.vue.js`.
+        entryFileNames: (chunk) => {
+          const name = chunk.name.replace(/\.vue$/, '')
+          return name === 'nuxt' || name === 'vite' ? `${name}.mjs` : `${name}.js`
+        },
         chunkFileNames: '[name].js',
       },
     },

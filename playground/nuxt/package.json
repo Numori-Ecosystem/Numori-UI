@@ -12,11 +12,11 @@
   },
   "dependencies": {
     "numori-ui": "file:../..",
-    "nuxt": "^4.5.2",
-    "vue": "^3.5.42"
+    "nuxt": "^4.7.1",
+    "vue": "^3.5.47"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.3",
-    "tailwindcss": "^4.3.3"
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5"
   }
 }
